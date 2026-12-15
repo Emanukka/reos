@@ -2,30 +2,30 @@
     {
         "id1": "acetic acid",
         "id2": "n-octane",
-        "kij": {"a": 0.064}
+        "kij": 0.064
     },
     {
         "id1": "acetic acid",
         "id2": "water",
-        "kij": {"a": -0.222},
+        "kij": -0.222,
         "assoc_rule": "ecr"
     },
     {
         "id1": "acetic acid",
         "id2": "methanol",
-        "kij": {"a": -0.0348},
+        "kij": -0.0348,
         "assoc_rule": "ecr"
     },
 
     {
         "id1": "propanoic acid",
         "id2": "n-heptane",
-        "kij": {"a": 0.029}
+        "kij": 0.029
     },
     {
         "id1": "water",
         "id2": "ethanol",
-        "kij": {"a": -0.11},
+        "kij": -0.11,
         "assoc_rule": "ecr"
     }
 ]

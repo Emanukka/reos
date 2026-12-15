@@ -2,20 +2,20 @@
     {
         "id1": "acetic acid",
         "id2": "water",
-        "kij": {"a": -0.222},
+        "kij": -0.222,
         "assoc_rule": "ecr"
     },
     {
         "id1": "acetic acid",
         "id2": "methanol",
-        "kij": {"a": -0.04},
+        "kij": -0.04,
         "assoc_rule": "ecr"
     },
 
     {
         "id1": "methanol",
         "id2": "1-octanol",
-        "kij": {"a": -0.025},
+        "kij": -0.025,
         "assoc_rule": "ecr"
     },
 

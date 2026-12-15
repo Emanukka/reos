@@ -11,8 +11,7 @@ id2: str,
 
 ### Cubic fields
 
-- kij: dict[str, float], optional
-    can have 2 fields: `a`, `b`, such that `kij = a + bT`
+- `kij` (optional) accepts a number for a constant coefficient or a two-element list `[a, b]` for `kij(T) = a + bT`.
 
 ### Associative fields
 

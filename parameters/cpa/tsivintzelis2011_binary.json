@@ -2,16 +2,13 @@
     {
         "id1": "water",
         "id2": "carbon dioxide",
-        "kij": {
-            "a": -0.15508,
-            "b": 0.000877
-        },
+        "kij": [-0.15508, 0.000877],
         "assoc_rule": {"mcr1": {"kappa": 0.1836}}
     },
 
     {
         "id1": "carbon dioxide",
         "id2": "methane",
-        "kij": {"a": 0.0882}
+        "kij": 0.0882
     }
 ]

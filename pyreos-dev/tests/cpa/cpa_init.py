@@ -23,10 +23,7 @@ associative = CPAPureRecord.new(name="water", molar_weight=18.01528, a0=1, b=2, 
 # %%
 
 data = {
-        "kij":{
-            "a":-0.15508,
-            "b":0.000877,
-        },
+        "kij": [-0.15508, 0.000877],
         "assoc_rule": {
             "mcr1": {"kappa": 0.1836}
         }
