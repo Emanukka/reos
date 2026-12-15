@@ -7,14 +7,11 @@ pub struct Twu91(pub Vec<[f64;3]>);
 
 impl AlphaModel for Twu91 {
 
-    fn tag() -> Self {
-        Self(vec![])
-    }
     // fn parameters(&self) -> AlphaParameters<'_> {
     //     AlphaParameters::Twu91(&self.0)
     // }
 
-    fn build<A: AsRef<str>>(names:&[A], records:Vec<AlphaRecord>, _: &CubicModels) -> Result<Alpha, AlphaError> {
+    fn build<A: AsRef<str>>(names:&[A], records:Vec<AlphaRecord>, _: &CubicModels) -> Result<Self, AlphaError> {
 
         let mut errors = vec![];
         let mut lmn = Vec::with_capacity(records.len());
@@ -38,7 +35,7 @@ impl AlphaModel for Twu91 {
         
         } else {
 
-            Ok(Alpha::Twu91(Twu91(lmn)))
+            Ok(Twu91(lmn))
 
         }
     }
@@ -67,12 +64,60 @@ impl AlphaModel for Twu91 {
         })
         .collect()
     }
-    fn to_string(&self) -> String {
 
-        format!("[L,M,N]={:?}", self.0)
-    
+}
+impl std::fmt::Display for Twu91 {
+
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+
+        write!(f, "[l,m,n]={:?}", self.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::models::cubic::{
+        alpha::{AlphaOption, AlphaRecord},
+        models::{CubicModels, PR78},
+    };
+
+    #[test]
+    fn from_record() {
+        let names = ["foo"];
+        let model: CubicModels = PR78.into();
+        let record = AlphaRecord::Twu91 {
+            l: 0.28726,
+            m: 0.83405,
+            n: 2.01991,
+        };
+
+        let alpha = AlphaOption::Twu91
+            .build(&names, vec![record], &model)
+            .unwrap();
+
+        assert_eq!(alpha.to_string(), "[l,m,n]=[[0.28726, 0.83405, 2.01991]]");
     }
 
+    #[test]
+    fn from_json() {
+        let model: CubicModels = PR78.into();
+
+        let json = r#"
+            {
+                "type": "twu91",
+                "l": 0.28726,
+                "m": 0.83405,
+                "n": 2.01991
+            }
+        "#;
+        let record: AlphaRecord = serde_json::from_str(json).unwrap();
+
+        let alpha = AlphaOption::Twu91
+            .build(&["foo"], vec![record], &model)
+            .unwrap();
+
+        assert_eq!(alpha.to_string(), "[l,m,n]=[[0.28726, 0.83405, 2.01991]]");
+    }
 }
 
 // #[cfg(test)]
@@ -103,4 +148,4 @@ impl AlphaModel for Twu91 {
 
 //     }
 // }
-// // 
+// //
