@@ -11,14 +11,14 @@ pub mod soave;
 use soave::Soave;
 use twu91::Twu91;
 
-use crate::models::cubic::{models::CubicModels,};
+use crate::models::cubic::{models::CubicModel,};
 
 pub trait AlphaModel: Sized {
 
     fn build<A: AsRef<str>>(
         names: &[A],
         records: Vec<AlphaRecord>,
-        model: &CubicModels,
+        model: &CubicModel,
     ) -> Result<Self, AlphaError>;
 
     fn alpha(&self, t: f64, tc: &[f64]) -> Vec<f64>;
@@ -81,7 +81,7 @@ macro_rules! impl_alpha {
                 self,
                 names: &[A],
                 records: Vec<AlphaRecord>,
-                model: &CubicModels,
+                model: &CubicModel,
             ) -> Result<Alpha, AlphaError> {
 
                 match self {
@@ -197,7 +197,7 @@ mod tests {
     // #[test]
     // fn from_cpa_record() {
 
-    //     let model: CubicModels = PR78.into();
+    //     let model: CubicModel = PR78.into();
     //     let c1 = 0.67359;
 
     //     let alpha = AlphaOption::Soave.build(
@@ -217,7 +217,7 @@ mod tests {
     #[test]
     fn invalid_record() {
 
-        let model: CubicModels = PR78.into();
+        let model: CubicModel = PR78.into();
 
         let result = AlphaOption::Soave.build(
             &["foo", "bar"],

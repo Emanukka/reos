@@ -50,7 +50,7 @@ fn test_der_record2() {
     
     // let cub = recipes::hexane_pr78_twu91(); 
     let s = r#"{
-        "type": "soave_regressed",
+        "type": "soave_cpa",
         "c1": 1.0
         }"#;
     // let s = r#"{

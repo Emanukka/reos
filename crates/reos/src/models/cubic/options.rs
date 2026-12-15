@@ -1,14 +1,15 @@
 use serde::{Deserialize, Serialize};
 
 
-pub use super::models::CubicModelOption;
+use crate::models::cubic::models::CubicModel;
+
 pub use super::alpha::AlphaOption;
 pub use super::combining_rule::CombiningRuleOption;
 pub use super::mixing_rule::MixingRuleOption;
 
 // #[derive(Clone, Debug)]
 // pub struct CubicParamet{
-//     pub model:CubicModels,
+//     pub model:CubicModel,
 //     pub alpha:Alpha,
 //     pub combr:CombiningRule,
 //     pub mix:MixingRule,
@@ -16,9 +17,10 @@ pub use super::mixing_rule::MixingRuleOption;
 
 #[derive(Clone, Debug, Serialize, Deserialize,PartialEq)]
 pub struct CubicOptions{
-    pub cubic_model:CubicModelOption,
-    #[serde(default)]
-    pub alpha_model:AlphaOption,
+    #[serde(alias = "cubic_model")]
+    pub model:CubicModel,
+    #[serde(default, alias = "alpha_model")]
+    pub alpha:AlphaOption,
     #[serde(default)]
     pub combining_rule:CombiningRuleOption,
     #[serde(default)]
@@ -37,18 +39,18 @@ pub struct CubicOptions{
 // }
 impl CubicOptions {
 
-    pub fn new(cubic_model: CubicModelOption, alpha_model: AlphaOption,  combining_rule: CombiningRuleOption, mixing_rule:MixingRuleOption,) -> Self {
+    pub fn new(model: CubicModel, alpha: AlphaOption,  combining_rule: CombiningRuleOption, mixing_rule:MixingRuleOption,) -> Self {
 
-        Self { cubic_model, alpha_model, combining_rule, mixing_rule}
+        Self { model, alpha, combining_rule, mixing_rule}
     }
 
-    pub fn classic(cubic_model: CubicModelOption, alpha_model: AlphaOption) -> Self{
+    pub fn classic(model: CubicModel, alpha: AlphaOption) -> Self{
 
-        Self { cubic_model, alpha_model, combining_rule: CombiningRuleOption::default(), mixing_rule: MixingRuleOption::default() }
+        Self { model, alpha, combining_rule: CombiningRuleOption::default(), mixing_rule: MixingRuleOption::default() }
 
     }
 
-    pub fn classic_soave(model:CubicModelOption) -> Self {
+    pub fn classic_soave(model:CubicModel) -> Self {
 
         Self::classic(model, AlphaOption::Soave.into())
         // Self { model, alpha: Alpha::soave(), combr: CombiningRule::default(), mix: MixingRule::default() }
@@ -69,7 +71,7 @@ impl CubicOptions {
 //     type Error = OptionsParseError;
 //     fn try_from(value: CubicOptionsHelper) -> Result<Self, Self::Error> {
         
-//         let model = CubicModels::from_str(&value.model)?;
+//         let model = CubicModel::from_str(&value.model)?;
 //         let combr = CombiningRule::from_str(&value.combr)?;
 //         let alph
 //     }

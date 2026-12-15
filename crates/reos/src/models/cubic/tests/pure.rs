@@ -4,27 +4,7 @@ use super::recipes;
 
 use approx::assert_relative_eq;
 use ndarray::array;
-// use crate::models::IDEAL_GAS_CONST as R;
-// fn nhexane_yohann() -> Cubic {
-       
-//     let pr = CubicPureRecord::Twu91 { 
-//         tc: 507.60, 
-//         pc: 30.25 * 1e5, 
-//         l: 0.2557, 
-//         n: 2.1871, 
-//         m: 0.8377, 
-//         volt: Some(0.7925 / 1e6)
-//     };
-//     let pr = PureRecord::new(0.0, "n-hexane".into(), pr);
-//     Cubic::from_parameters(CubicParameters::new(vec![pr], vec![], PR78.into()))
-// }
-// fn pressure_dehlouz(t:f64, v:f64, a0:f64, alpha:f64, b:f64, c:f64,)->f64{
-    
-//     let rep = R * t / (v + c - b);
-//     let att = a0 * alpha / ( (v + c) * (v + c + b) + b * (v + c - b) );
-//     rep - att
-    
-// }
+
 
 pub const TOL:f64 = 1e-12;
 pub const RHO:f64 = 1_000.;
@@ -193,58 +173,11 @@ mod volume_translation{
 }
 
 
-mod density_iteration {
 
-    use std::sync::Arc;
-
-    use ndarray::Array1;
-
-    use crate::state::{State, eos::EquationOfState};
-
-    use super::*;
-
-    // #[test]
-    // fn water(){
-        
-    //     let t = 300.0;
-    //     let x = array![1.];
-
-    //     let r = recipes::water_vt_jaubert();
-    //     let p = 1e5;
-    //     let rhomax = r.max_density(&x);
-
-    //     let eos = EquationOfState::from(r);
-    //     // dbg!(rhomax);
-    //     // let f = |s:f64| { 
-
-    //     //     let rho = s * rhomax;   
-    //     //     let p_iter = eos.pressure(t,rho,&x);
-
-    //     //     // eprintln!("p_iter:{}", p_iter);
-    //     //     (1.0 - s) * (p_iter - p) 
-
-    //     // };
-
-    //     let s = Array1::logspace(10., 1, 1.0, 100);
-    //     let f_s = s.mapv(f);
-
-    //     // dbg!(s);
-    //     // println!("f_s={:}", f_s);
-
-    //     let p = 1e5;
-    //     let liq = State::new_tpx(Arc::new(eos), t, p, x, Some(crate::state::density_solver::DensityInitialization::Liquid)).unwrap();
-
-    //     assert!(liq.pressure() > 0.0);
-    //     // dbg!(liq.d);
-
-    //     // 
-    //     // dbg!(liq.p);
-
-    // }
-
-}
-
-
+// Reference values from clapeyron.jl
+// This validate:
+// - the twu91 alpha function variant
+// - volume translation
 #[cfg(test)]
 mod tcpr78_twu91{
 

@@ -196,28 +196,28 @@ pub mod debug{
     use crate::state::{State, density_solver::DensityInitialization::{Liquid, Vapor}};
 
     // use crate::models::cubic::tests::recipes;
-    #[test]
-    #[cfg(feature = "cubic")]
-    fn oil_scaling(){
+    // #[test]
+    // #[cfg(feature = "cubic")]
+    // fn oil_scaling(){
 
-        let model = crate::models::cubic::tests::recipes::oil_iuri();
-        let eos = E::from(model);
-        let eos = Arc::new(eos);
-        let t = 500.;
-        let p = 100e5;
-        let z = array![1.96039992e-04, 6.86139973e-02, 4.90099980e-02, 9.80199961e-02, 1.47029994e-01, 4.90099980e-01, 1.47029994e-01];
+    //     let model = crate::models::cubic::tests::recipes::oil_iuri();
+    //     let eos = E::from(model);
+    //     let eos = Arc::new(eos);
+    //     let t = 500.;
+    //     let p = 100e5;
+    //     let z = array![1.96039992e-04, 6.86139973e-02, 4.90099980e-02, 9.80199961e-02, 1.47029994e-01, 4.90099980e-01, 1.47029994e-01];
 
-        let zphase = State::new_tpx(Arc::clone(&eos), t, p, z.clone(), Some(Liquid)).unwrap();
-        // println!("zphase: {:}", zphase); ok
+    //     let zphase = State::new_tpx(Arc::clone(&eos), t, p, z.clone(), Some(Liquid)).unwrap();
+    //     // println!("zphase: {:}", zphase); ok
 
-        let trial_liq = array![1.42836738e-04, 1.42836738e-01, 1.42836738e-01, 1.42836738e-01, 1.42836738e-01, 2.85673475e-01, 1.42836738e-01];
-        // let foo = State::new_tpx(Arc::clone(&eos), t, p, trial_liq.clone(), Some(Liquid)).unwrap();
-        // println!("foo: {:}", foo); //ok
+    //     let trial_liq = array![1.42836738e-04, 1.42836738e-01, 1.42836738e-01, 1.42836738e-01, 1.42836738e-01, 2.85673475e-01, 1.42836738e-01];
+    //     // let foo = State::new_tpx(Arc::clone(&eos), t, p, trial_liq.clone(), Some(Liquid)).unwrap();
+    //     // println!("foo: {:}", foo); //ok
 
-        let (dg_l, state_l) = zphase.min_tpd(Liquid, trial_liq, Some(1e-9), Some(100)).unwrap().into();
+    //     let (dg_l, state_l) = zphase.min_tpd(Liquid, trial_liq, Some(1e-9), Some(100)).unwrap().into();
 
-        println!("dg_l: {:}, state_l: {:}", dg_l, state_l); //ok
+    //     println!("dg_l: {:}, state_l: {:}", dg_l, state_l); //ok
 
-    }
+    // }
     // let model = oil_iuri();
 }

@@ -10,7 +10,7 @@ use pyo3::exceptions::PyRuntimeError;
 use pyo3::pyfunction;
 // reos
 use reos::models::cubic::Cubic;
-use reos::models::cubic::models::CubicModel;
+use reos::models::cubic::models::CubicModelTrait;
 use reos::models::cubic::{parameters::{CubicParameters,CubicBinaryRecord, CubicPureRecord},alpha::Alpha};
 
 // pyo3

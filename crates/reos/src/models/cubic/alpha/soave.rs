@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::models::cubic::{alpha::{AlphaError, AlphaModel, AlphaRecord, Alpha}, models::{CubicModel, CubicModels}, parameters};
+use crate::models::cubic::{alpha::{AlphaError, AlphaModel, AlphaRecord, Alpha}, models::{CubicModelTrait, CubicModel}, parameters};
 
 
 #[derive(Clone,Debug, PartialEq)]
@@ -16,7 +16,7 @@ impl AlphaModel for Soave {
     //     // self.0.into()
     //     super::AlphaParameters::Soave(&self.0)
     // }
-    fn build<A: AsRef<str>>(names:&[A], records:Vec<AlphaRecord>, model: &CubicModels) -> Result<Self, AlphaError> {
+    fn build<A: AsRef<str>>(names:&[A], records:Vec<AlphaRecord>, model: &CubicModel) -> Result<Self, AlphaError> {
         // let mut errors = vec![];
         let mut errors = vec![];
         let mut kappa = Vec::with_capacity(records.len());
@@ -94,13 +94,13 @@ impl std::fmt::Display for Soave {
 mod tests {
     use crate::models::cubic::{
         alpha::{AlphaOption, AlphaRecord},
-        models::{CubicModel, CubicModels, PR78},
+        models::{CubicModelTrait, CubicModel, PR78},
     };
 
     #[test]
     fn from_record() {
         let names = ["foo"];
-        let model: CubicModels = PR78.into();
+        let model: CubicModel = PR78.into();
         let w = 0.275;
 
         let alpha = AlphaOption::Soave
@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn from_json() {
-        let model: CubicModels = PR78.into();
+        let model: CubicModel = PR78.into();
 
         let json = r#"
             {

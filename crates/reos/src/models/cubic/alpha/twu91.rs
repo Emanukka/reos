@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::models::cubic::{alpha::{AlphaError, AlphaModel, AlphaRecord, Alpha}, models::{ CubicModels}};
+use crate::models::cubic::{alpha::{AlphaError, AlphaModel, AlphaRecord, Alpha}, models::{ CubicModel}};
 
 #[derive(Clone,Debug, PartialEq)]
 pub struct Twu91(pub Vec<[f64;3]>);
@@ -11,7 +11,7 @@ impl AlphaModel for Twu91 {
     //     AlphaParameters::Twu91(&self.0)
     // }
 
-    fn build<A: AsRef<str>>(names:&[A], records:Vec<AlphaRecord>, _: &CubicModels) -> Result<Self, AlphaError> {
+    fn build<A: AsRef<str>>(names:&[A], records:Vec<AlphaRecord>, _: &CubicModel) -> Result<Self, AlphaError> {
 
         let mut errors = vec![];
         let mut lmn = Vec::with_capacity(records.len());
@@ -78,13 +78,13 @@ impl std::fmt::Display for Twu91 {
 mod tests {
     use crate::models::cubic::{
         alpha::{AlphaOption, AlphaRecord},
-        models::{CubicModels, PR78},
+        models::{CubicModel, PR78},
     };
 
     #[test]
     fn from_record() {
         let names = ["foo"];
-        let model: CubicModels = PR78.into();
+        let model: CubicModel = PR78.into();
         let record = AlphaRecord::Twu91 {
             l: 0.28726,
             m: 0.83405,
@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn from_json() {
-        let model: CubicModels = PR78.into();
+        let model: CubicModel = PR78.into();
 
         let json = r#"
             {
