@@ -8,7 +8,7 @@ use super::mixing_rule::{MixingRule,MixingRuleModel};
 use super::combining_rule::{CombiningRule,CombiningRuleModel};
 
 use super::binary::{Kij, CubicBinaryRecord};
-use super::options::*;
+use super::config::*;
 
 
 #[derive(Clone,Debug,Serialize, Deserialize)]
@@ -104,19 +104,19 @@ pub struct CubicParameters {
 impl crate::parameters::Parameters for CubicParameters {
     type Pure = CubicPureRecord;
     type Binary = CubicBinaryRecord;
-    type Options = CubicOptions;
+    type Config = CubicOptions;
 
     fn from_raw(
         pure:Vec<Self::Pure>, 
         binary: crate::parameters::BinaryMap<Self::Binary>, 
         properties: Option<crate::parameters::Properties>, 
-        opt: Self::Options) -> Result<Self, Box<dyn std::error::Error>> {
+        config: Self::Config) -> Result<Self, Box<dyn std::error::Error>> {
 
         let n = pure.len();
         
-        let model: CubicModel = opt.model.into();
-        let combr: CombiningRule = opt.combining_rule.into();
-        let mix = opt.mixing_rule.into();
+        let model: CubicModel = config.model.into();
+        let combr: CombiningRule = config.combining_rule.into();
+        let mix = config.mixing_rule.into();
         
         let properties = properties.unwrap_or_default();
 
@@ -160,7 +160,7 @@ impl crate::parameters::Parameters for CubicParameters {
 
         });
 
-        let alpha = opt.alpha.build(&properties.names, alpha_records, &model)?;
+        let alpha = config.alpha.build(&properties.names, alpha_records, &model)?;
         let [aij, bij, cij] = combr.apply(a_, b_, c);
         // let options = CubicOptions::new(model, alpha, combr, mix);
         Ok(

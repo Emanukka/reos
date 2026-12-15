@@ -15,13 +15,13 @@ pub trait Parameters: Display {
 
     type Pure: DeserializeOwned + Clone;
     type Binary: DeserializeOwned + Clone ;
-    type Options;
+    type Config;
     
-    fn from_raw(pure:Vec<Self::Pure>, binary: BinaryMap<Self::Binary>, properties: Option<Properties>, opt: Self::Options) ->  Result<Self, Box<dyn Error>> 
+    fn from_raw(pure:Vec<Self::Pure>, binary: BinaryMap<Self::Binary>, properties: Option<Properties>, config: Self::Config) ->  Result<Self, Box<dyn Error>>
     where Self: Sized ;
 
 
-    fn new(pure_records:Vec<PureRecord<Self::Pure>>, binary_records: Vec<BinaryRecord<Self::Binary>>, opt: Self::Options) ->  Result<Self, Box<dyn Error>> 
+    fn new(pure_records:Vec<PureRecord<Self::Pure>>, binary_records: Vec<BinaryRecord<Self::Binary>>, config: Self::Config) ->  Result<Self, Box<dyn Error>>
         where Self: Sized  {
 
         let component_map = self::component_map(&pure_records);
@@ -30,10 +30,10 @@ pub trait Parameters: Display {
         let binary = self::binary_map(binary_records, component_map);
         let pure = self::only_model_record(pure_records);
 
-        Self::from_raw(pure, binary, Some(properties), opt)
+        Self::from_raw(pure, binary, Some(properties), config)
     }
 
-    fn from_json<A: AsRef<str>>(names: &[A], ppath:&A, bpath:Option<&A>, opt: Self::Options) -> Result<Self, Box<dyn Error>> 
+    fn from_json<A: AsRef<str>>(names: &[A], ppath:&A, bpath:Option<&A>, config: Self::Config) -> Result<Self, Box<dyn Error>>
         where  Self: Sized {
         
         let pure_records = reader::p_from_file::<Self::Pure, A>(names, ppath)?;
@@ -50,13 +50,13 @@ pub trait Parameters: Display {
         
         }
 
-        // let p = Self::new(pure_records, binary_records, opt);
+        // let p = Self::new(pure_records, binary_records, config);
 
-        Self::new(pure_records, binary_records, opt)
+        Self::new(pure_records, binary_records, config)
         // Ok(p)
     }
 
-    fn from_multiple_jsons<A: AsRef<str> + Clone>(sets: &[Vec<A>], ppaths: &[A], bpaths: Option<&[A]>, opt: Self::Options)-> Result<Self, Vec<Box<dyn Error>>> where Self : Sized{
+    fn from_multiple_jsons<A: AsRef<str> + Clone>(sets: &[Vec<A>], ppaths: &[A], bpaths: Option<&[A]>, config: Self::Config)-> Result<Self, Vec<Box<dyn Error>>> where Self : Sized{
      
         let pure_records = reader::p_from_files::<Self::Pure, A>(sets, ppaths)?;
         let binary_records:Vec<BinaryRecord<Self::Binary>>;
@@ -71,7 +71,7 @@ pub trait Parameters: Display {
         
         }
 
-        let res = Self::new(pure_records, binary_records, opt);
+        let res = Self::new(pure_records, binary_records, config);
 
         match res {
             Ok(ok) => Ok(ok),
@@ -84,9 +84,9 @@ pub trait Parameters: Display {
     }
 
 
-    fn build_pure(pure_record:PureRecord<Self::Pure>, options:Self::Options) -> Result<Self,Box<dyn Error>> where Self: Sized{
+    fn build_pure(pure_record:PureRecord<Self::Pure>, config:Self::Config) -> Result<Self,Box<dyn Error>> where Self: Sized{
 
-        Self::new(vec![pure_record], vec![], options )
+        Self::new(vec![pure_record], vec![], config )
 
     }
 

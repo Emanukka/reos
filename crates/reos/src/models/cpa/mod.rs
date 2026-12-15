@@ -22,7 +22,7 @@ pub struct CPA {
 
 pub type Pure = PureRecord<CPAPureRecord>;
 pub type Binary = BinaryRecord<CPABinaryRecord>;
-// type Options = CubicOptions;
+// type Config = CubicOptions;
 
 // impl CPA {
 

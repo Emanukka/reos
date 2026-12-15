@@ -8,7 +8,7 @@ use crate::parameters::{PureRecord, BinaryRecord,Parameters};
 use crate::residual::Residual;
 use super::super::parameters::{CubicPureRecord, CubicParameters};
 use super::super::binary::CubicBinaryRecord;
-use super::super::options::*;
+use super::super::config::*;
 
 
 use super::recipes::{water_co2_bip,water_co2_bip_regressed};

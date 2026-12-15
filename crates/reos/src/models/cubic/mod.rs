@@ -18,7 +18,7 @@ pub mod parameters;
 pub mod alpha;
 pub mod combining_rule;
 pub mod mixing_rule;
-pub mod options;
+pub mod config;
 pub mod binary;
 
 #[cfg(test)]

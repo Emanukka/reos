@@ -3,7 +3,7 @@ mod mixture;
 mod from_json;
 mod parameters;
 
-use crate::{models::cubic::{Cubic, alpha::{Alpha, AlphaOption}, mixing_rule::MixingRule, models::{CubicModel, PR78}, options::CubicOptions, parameters::{CubicParameters, CubicPureRecord}}, parameters::{BinaryRecord, Parameters, PureRecord}};
+use crate::{models::cubic::{Cubic, alpha::{Alpha, AlphaOption}, mixing_rule::MixingRule, models::{CubicModel, PR78}, config::CubicOptions, parameters::{CubicParameters, CubicPureRecord}}, parameters::{BinaryRecord, Parameters, PureRecord}};
 
 #[cfg(test)]
 pub mod recipes {

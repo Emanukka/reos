@@ -57,22 +57,3 @@ impl CubicOptions {
     }
 
 }
-
-// pub struct CubicOptionsHelper{
-//     pub model:String,
-//     pub alpha:String,
-//     pub combr:String,
-//     pub mix:String
-
-// }
-
-
-// impl TryFrom<CubicOptionsHelper> for CubicOptions {
-//     type Error = OptionsParseError;
-//     fn try_from(value: CubicOptionsHelper) -> Result<Self, Self::Error> {
-        
-//         let model = CubicModel::from_str(&value.model)?;
-//         let combr = CombiningRule::from_str(&value.combr)?;
-//         let alph
-//     }
-// }

@@ -6,7 +6,7 @@ use crate::models::associative::parameters::*;
 
 use crate::models::cpa::rdf::{RDF, RDFcpa, RDFmodel, RDFmodelOption};
 use crate::models::cubic::models::CubicModelOption;
-use crate::models::cubic::options::CubicOptions;
+use crate::models::cubic::config::CubicOptions;
 use crate::models::cubic::parameters::{CubicBinaryRecord, CubicParameters, CubicPureRecord};
 use crate::parameters::Parameters;
 
@@ -84,9 +84,9 @@ impl Parameters for CPAParameters {
 
     type Pure = CPAPureRecord;
     type Binary = CPABinaryRecord;
-    type Options = CPAOptions;
+    type Config = CPAOptions;
 
-    fn from_raw(pure:Vec<Self::Pure>, binary: crate::parameters::BinaryMap<Self::Binary>, properties: Option<crate::parameters::Properties>, opt: Self::Options) -> Result<Self, Box<dyn std::error::Error>> {
+    fn from_raw(pure:Vec<Self::Pure>, binary: crate::parameters::BinaryMap<Self::Binary>, properties: Option<crate::parameters::Properties>, config: Self::Config) -> Result<Self, Box<dyn std::error::Error>> {
         
         let n = pure.len();
 
@@ -115,9 +115,9 @@ impl Parameters for CPAParameters {
             a_pure.push(record.a);
         }
 
-        let cubic = CubicParameters::from_raw(c_pure, c_binary, properties, opt.cubic_options)?;
+        let cubic = CubicParameters::from_raw(c_pure, c_binary, properties, config.cubic_options)?;
         let assoc = AssociativeParameters::from_raw(a_pure, a_binary, None, ())?;
-        let rdf_model: RDF = opt.rdf_model.into();
+        let rdf_model: RDF = config.rdf_model.into();
 
 
         let rdf = RDFcpa { 
