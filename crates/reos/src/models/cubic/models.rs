@@ -9,6 +9,7 @@ pub const PR76_KAPPA_FACTORS: [f64; 3] = [0.374640, 1.54226, -0.26992];
 pub const PR78_KAPPA_FACTORS: [f64; 4] = [0.374642, 1.48503, -0.164423, 0.016666];
 use enum_dispatch::enum_dispatch;
 use serde::{Deserialize, Serialize};
+use strum::{AsRefStr, EnumString, VariantNames};
 
 #[enum_dispatch(CubicModel)]
 pub trait CubicModelTrait{
@@ -38,12 +39,12 @@ pub trait CubicModelTrait{
 
     fn to_string(&self)-> String;
 }
-#[derive(Clone,Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone,Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SRK;
-#[derive(Clone,Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone,Debug, Default, PartialEq, Serialize, Deserialize)]
 
 pub struct PR76;
-#[derive(Clone,Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone,Debug, Default, PartialEq, Serialize, Deserialize)]
 
 pub struct PR78;
 
@@ -138,7 +139,8 @@ impl CubicModelTrait for PR78 {
 }
 
 #[enum_dispatch]
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, EnumString, AsRefStr, VariantNames)]
+#[strum(serialize_all = "lowercase", ascii_case_insensitive)]
 #[serde(try_from = "String", into = "String")]
 pub enum CubicModel {
     SRK,
@@ -146,28 +148,29 @@ pub enum CubicModel {
     PR78,
 }
 impl CubicModel {
-    pub const OPTIONS: [&'static str; 3] = ["srk", "pr76", "pr78"];
+    pub const OPTIONS: [&'static str; Self::VARIANTS.len()] =
+        *Self::VARIANTS.first_chunk().unwrap();
 }
 
 impl TryFrom<String> for CubicModel {
     type Error = String;
 
     fn try_from(value: String) -> Result<Self, Self::Error> {
-        match value.to_lowercase().as_str() {
-            "srk"  => Ok(SRK.into()),
-            "pr76" => Ok(PR76.into()),
-            "pr78" => Ok(PR78.into()),
-            _ => Err(format!(
-                "Unknown cubic model: '{}'. Available options: [{}].",
-                value,
-                Self::OPTIONS.join(", ")
-            )),
-        }
+        value
+            .parse()
+            .or_else(|_| value.to_lowercase().parse())
+            .map_err(|_| {
+                format!(
+                    "Unknown cubic model: '{}'. Available options: [{}].",
+                    value,
+                    Self::OPTIONS.join(", ")
+                )
+            })
     }
 }
 impl From<CubicModel> for String {
     fn from(value: CubicModel) -> Self {
-        value.to_string().to_lowercase()
+        value.as_ref().to_owned()
     }
 }
 // #[derive(Clone,Debug,Serialize,Deserialize,PartialEq)]
@@ -203,8 +206,10 @@ mod tests {
 
     #[test]
     fn assert_model_parse() {
-        let srk: CubicModel =
-            serde_json::from_str(r#""srk""#).unwrap();
+        for name in [r#""srk""#, r#""SrK""#, r#""SRK""#] {
+            let srk: CubicModel = serde_json::from_str(name).unwrap();
+            assert_eq!(srk, CubicModel::SRK(SRK));
+        }
 
         let pr76: CubicModel =
             serde_json::from_str(r#""pr76""#).unwrap();
@@ -212,7 +217,6 @@ mod tests {
         let pr78: CubicModel =
             serde_json::from_str(r#""pr78""#).unwrap();
 
-        assert_eq!(srk, CubicModel::SRK(SRK));
         assert_eq!(pr76, CubicModel::PR76(PR76));
         assert_eq!(pr78, CubicModel::PR78(PR78));
     }
@@ -235,8 +239,9 @@ mod tests {
 
     #[test]
     fn assert_invalid_model() {
-        let val =             serde_json::from_str::<CubicModel>(r#""unknown""#);
-        assert!(val.is_err(), "{}", val.err().unwrap())
-        
+        let err = serde_json::from_str::<CubicModel>(r#""unknown""#).unwrap_err();
+        assert!(err.to_string().contains(
+            "Unknown cubic model: 'unknown'. Available options: [srk, pr76, pr78]."
+        ));
     }
 }
