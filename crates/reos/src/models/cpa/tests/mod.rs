@@ -8,9 +8,14 @@ mod from_json;
 
 pub mod recipes{
 
-    use crate::{models::{associative::parameters::{AssociationBinaryRecord, AssociationPureRecord}, cpa::{Binary, CPA, Pure, parameters::{CPABinaryRecord, CPAOptions, CPAParameters, CPAPureRecord}, rdf::RDFmodelOption}, cubic::{models::{CubicModelOption}, config::CubicOptions, parameters::{CubicBinaryRecord, CubicPureRecord, Kij}}}, parameters::{BinaryRecord, Parameters, PureRecord}};
-
     use crate::models::associative::combining_rule::CombiningRuleOption;
+    use crate::models::associative::parameters::{AssociationBinaryRecord, AssociationPureRecord};
+    use crate::models::cpa::parameters::{CPABinaryRecord, CPAOptions, CPAParameters, CPAPureRecord};
+    use crate::models::cpa::rdf::RDFmodelOption;
+    use crate::models::cpa::{Binary, CPA, Pure};
+    use crate::models::cubic::binary::{CubicBinaryRecord, Kij};
+    use crate::models::cubic::parameters::CubicPureRecord;
+    use crate::parameters::{BinaryRecord, Parameters, PureRecord};
     
     pub fn scpa(pure_records: Vec<Pure>, binary_records: Vec<Binary>)->Result<CPA, Box<dyn std::error::Error>>{
 
@@ -22,7 +27,10 @@ pub mod recipes{
     }
     pub fn cpa_cs(pure_records: Vec<Pure>, binary_records: Vec<Binary>)->Result<CPA, Box<dyn std::error::Error>>{
 
-        let options = CPAOptions { rdf_model: RDFmodelOption::CS, cubic_options: CubicOptions::classic_soave(CubicModelOption::SRK) };
+        let options = CPAOptions {
+            rdf_model: RDFmodelOption::CS,
+            ..CPAOptions::default()
+        };
         let parameters = CPAParameters::new(pure_records, binary_records, options)?;
         println!("{}",&parameters);
 
@@ -60,8 +68,7 @@ pub mod recipes{
 
     pub fn water4c_acetic1a()->Binary{
 
-        // let c = CubicBinaryRecord::TemperatureIndependent { kij: -0.222 };
-        let c = CubicBinaryRecord{ kij: Kij{a:-0.222, b: 0.}};
+        let c = CubicBinaryRecord { kij: Kij::Cons(-0.222) };
         
         let a = AssociationBinaryRecord::AssocRule(CombiningRuleOption::ECR);
         // let a = AssociationBinaryRecord {  epsilon: None, kappa: None, combining_rule: Some(CombiningRuleOption::ECR) };
@@ -87,9 +94,7 @@ pub mod recipes{
 
     pub fn water4c_co2()->Binary{
 
-        // let c = CubicBinaryRecord::TemperatureDependent { aij: -0.15508 , bij: 0.000877 };
-        
-        let c = CubicBinaryRecord{ kij:Kij{a:-0.15508, b:0.000877}};
+        let c = CubicBinaryRecord { kij: Kij::Linear(-0.15508, 0.000877) };
         
         // let a = AssociationBinaryRecord {epsilon: None, kappa: Some(0.1836), combining_rule: None };
         let a = AssociationBinaryRecord::AssocRule(CombiningRuleOption::MCR1 { kappa: 0.1836 });

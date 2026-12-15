@@ -1,13 +1,13 @@
 use std::collections::HashMap;
-use std::str::FromStr;
 use serde::{Deserialize, Serialize};
 
 use crate::models::associative::parameters::*;
 
 use crate::models::cpa::rdf::{RDF, RDFcpa, RDFmodel, RDFmodelOption};
-use crate::models::cubic::models::CubicModelOption;
+use crate::models::cubic::binary::CubicBinaryRecord;
 use crate::models::cubic::config::CubicOptions;
-use crate::models::cubic::parameters::{CubicBinaryRecord, CubicParameters, CubicPureRecord};
+use crate::models::cubic::models::{CubicModel, SRK};
+use crate::models::cubic::parameters::{CubicParameters, CubicPureRecord};
 use crate::parameters::Parameters;
 
 
@@ -37,13 +37,13 @@ pub struct CPAParameters{
 }
 
 #[derive(Serialize,Deserialize,Clone,Debug)]
-pub struct CPABinaryRecord{
+pub struct CPABinaryRecord {
     #[serde(flatten)]
     pub association: Option<AssociationBinaryRecord>,
     #[serde(flatten)]
-    pub cubic: Option<CubicBinaryRecord>
-
+    pub cubic: Option<CubicBinaryRecord>,
 }
+
 #[derive(Serialize,Deserialize)]
 pub struct CPAOptions{
 
@@ -55,7 +55,7 @@ pub struct CPAOptions{
 
 impl CPABinaryRecord{
 
-    pub fn new(c:Option<CubicBinaryRecord>,a:Option<AssociationBinaryRecord>)->Self{
+    pub fn new(c: Option<CubicBinaryRecord>, a: Option<AssociationBinaryRecord>) -> Self {
         Self { cubic:c, association:a }
     }
 
@@ -96,19 +96,13 @@ impl Parameters for CPAParameters {
         let mut c_binary = HashMap::new();
         let mut a_binary = HashMap::new();
         
-        for (key, b) in binary{
-
-            if let Some(c) = b.cubic { 
-
-                c_binary.insert(key,c);
-
+        for (key, b) in binary {
+            if let Some(cubic) = b.cubic {
+                c_binary.insert(key, cubic);
             }
-
-            if let Some(a) = b.association {
-                a_binary.insert(key,a);
-
+            if let Some(association) = b.association {
+                a_binary.insert(key, association);
             }
-                
         }
         for record in pure{
             c_pure.push(record.c);
@@ -148,7 +142,7 @@ impl Default for CPAOptions {
     fn default() -> Self {
         
         let rdf_model = RDFmodelOption::default();
-        let cubic_options = CubicOptions::classic_soave(CubicModelOption::SRK);
+        let cubic_options = CubicOptions::classic_soave(CubicModel::SRK(SRK));
         Self { rdf_model, cubic_options }
     }
     
@@ -157,31 +151,17 @@ impl Default for CPAOptions {
 impl std::fmt::Display for CPABinaryRecord {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 
-        let mut data = String::from_str("CPABinaryRecord(\n").unwrap();
-
-
-        if let Some(c) = &self.cubic {
-            data.push_str(concat!("cubic="));
-            data.push_str(c.to_string().as_str());
-            // let _ = write!(f, "CPABinaryRecord(cubic={:#?}, assoc={:#?})", c);
-        } else {
-            data.push_str("cubic=None");
-        }
-        data.push_str("\n");
-
-        if let Some(a) = &self.association {
-            data.push_str(concat!(" assoc="));
-            data.push_str(a.to_string().as_str());            
-        }
-        
-        else {
-            data.push_str(" assoc=None");
-        }
-
-        data.push_str("\n)");
-
-        write!(f, "{}", data)
-
+        write!(f, "CPABinaryRecord(\ncubic=")?;
+        match &self.cubic {
+            Some(cubic) => write!(f, "{cubic}"),
+            None => write!(f, "None"),
+        }?;
+        write!(f, "\n assoc=")?;
+        match &self.association {
+            Some(association) => write!(f, "{association}"),
+            None => write!(f, "None"),
+        }?;
+        write!(f, "\n)")
     }
 }
 

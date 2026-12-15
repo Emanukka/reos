@@ -22,10 +22,9 @@ pub fn to_json_vec<S:serde::Serialize>(name:&str, vec:Vec<S>, build:bool) -> Res
     Ok(json)
 }
 
-#[cfg(feature = "cpas")]
-#[cfg(test)]
+#[cfg(all(test, feature = "cpa"))]
 mod tests {
-    use crate::{models::cpa::parameters::readyto::{water4c,water4c_co2}};
+    use crate::models::cpa::tests::recipes::{water4c, water4c_co2};
 
 
     #[test]
