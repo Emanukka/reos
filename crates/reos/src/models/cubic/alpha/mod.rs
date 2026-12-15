@@ -1,5 +1,6 @@
 use enum_dispatch::enum_dispatch;
 use serde::{Deserialize, Serialize};
+use strum::{AsRefStr, EnumString, VariantNames};
 use thiserror::Error;
 
 use paste::paste;
@@ -54,6 +55,7 @@ impl std::fmt::Display for AlphaRecord {
     }
 
 }
+
 #[derive(Error, Debug, PartialEq)]
 pub enum AlphaError {
     #[error("Components [{0}] alpha parameters didnt match the choosen Alpha Model")]
@@ -69,13 +71,16 @@ macro_rules! impl_alpha {
             $($var($var),)*
         }
 
-        #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-        #[serde(rename_all = "lowercase")]
+        #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, EnumString, AsRefStr, VariantNames)]
+        #[strum(serialize_all = "lowercase", ascii_case_insensitive)]
+        #[serde(try_from = "String", into = "String")]
         pub enum AlphaOption {
             $($var,)*
         }
 
         impl AlphaOption {
+            pub const OPTIONS: [&'static str; Self::VARIANTS.len()] =
+                *Self::VARIANTS.first_chunk().unwrap();
 
             pub fn build<A: AsRef<str>>(
                 self,
@@ -128,60 +133,31 @@ macro_rules! impl_alpha {
 
 impl_alpha!(Soave, Twu91);
 
+impl TryFrom<String> for AlphaOption {
+    type Error = String;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        value.parse().map_err(|_| {
+            format!(
+                "Unknown alpha model: '{}'. Available options: [{}].",
+                value,
+                Self::OPTIONS.join(", ")
+            )
+        })
+    }
+}
+
+impl From<AlphaOption> for String {
+    fn from(value: AlphaOption) -> Self {
+        value.as_ref().to_owned()
+    }
+}
+
 impl Default for AlphaOption {
     fn default() -> Self {
         Self::Soave
     }
 }
-
-// #[derive(Debug)]
-// pub enum AlphaParameters<'a> {
-//     Soave(&'a [f64]),
-//     Twu91(&'a [[f64; 3]]),
-// }
-// impl AlphaParameters<'_> {
-
-//     pub fn soave(self) -> Option<Vec<f64>> {
-//         match self {
-//             Self::Soave(values) => Some(values.into()),
-//             _ => None,
-//         }
-//     }
-
-//     pub fn twu91(self) -> Option<Vec<[f64; 3]>> {
-//         match self {
-//             Self::Twu91(values) => Some(values.into()),
-//             _ => None,
-//         }
-//     }
-// }
-// impl
-// #[derive(Clone,Debug,Serialize,Deserialize,PartialEq)]
-// #[serde(rename_all = "lowercase")]
-// pub enum AlphaOption {
-//     Soave,
-//     Twu91
-// }
-
-// impl Default for AlphaOption {
-
-//     fn default() -> Self {
-//         Self::Soave
-//     }
-// }
-// impl From<AlphaOption> for Alpha {
-    
-//     fn from(value: AlphaOption) -> Self {
-//         match value {
-
-//             AlphaOption::Soave => Self::soave(),
-//             AlphaOption::Twu91 => Self::twu91(),
-
-//         }    
-//     }
-// }
-
-
 
 #[cfg(test)]
 mod tests {
@@ -213,6 +189,26 @@ mod tests {
     // }
 
 
+
+    #[test]
+    fn alpha_option_json() {
+        let options = [
+            (AlphaOption::Soave, r#""Soave""#, r#""soave""#),
+            (AlphaOption::Twu91, r#""TWU91""#, r#""twu91""#),
+        ];
+
+        for (option, input, expected) in options {
+            assert_eq!(serde_json::from_str::<AlphaOption>(input).unwrap(), option);
+            assert_eq!(serde_json::to_string(&option).unwrap(), expected);
+        }
+
+        let err = serde_json::from_str::<AlphaOption>("\"unknown\"").unwrap_err();
+        let expected = format!(
+            "Unknown alpha model: 'unknown'. Available options: [{}].",
+            AlphaOption::OPTIONS.join(", ")
+        );
+        assert!(err.to_string().contains(&expected), "{err}");
+    }
 
     #[test]
     fn invalid_record() {
