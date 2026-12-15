@@ -6,7 +6,7 @@ use enum_dispatch::enum_dispatch;
 use ndarray::Array1;
 use serde::{Deserialize, Serialize};
 
-use crate::models::cubic::{DwDni, DwDt, W, combining_rule::CombiningRuleModel, models::CubicModel, parameters::CubicParameters};
+use crate::models::cubic::{DwDni, DwDt, W, combining_rule::CombiningRuleModel, models::CubicModelTrait, parameters::CubicParameters};
 
 
 #[enum_dispatch]
@@ -48,22 +48,25 @@ impl MixingRuleModel for  Quadratic {
 
         for i in 0..n {
             
-            // c += x[i] * vt[i];
+            // i = j
+            let xi_xi = x[i]*x[i];
+            b += xi_xi * bij_mat[(i, i)];
+            c += xi_xi * cij_mat[(i, i)];
+            d += xi_xi
+                * aij_mat[(i, i)]
+                * combr.alpha_ij(alpha[i], alpha[i]);
 
-            for j in 0..n {
+            // i < j
+            for j in (i+1)..n{
 
-                // let bi_bj = [bc[i], bc[j]];
-                // let ai_aj = [aij[(i,i)] * alpha[i], ac[j] * alpha[j]];
-                
+                let two_xi_xj = 2. * x[i] * x[j];
                 let alpha_ij = combr.alpha_ij(alpha[i], alpha[j]);
+                let kij = kij_mat[(i,j)].value(t);
 
-                let kij = kij_mat[(i,j)].a + kij_mat[(i,j)].b * t;
-                // let [aij, bij] = combr.apply(ai_aj, bi_bj, kij);
-                
 
-                b += x[i] * x[j] * bij_mat[(i,j)];
-                c += x[i] * x[j] * cij_mat[(i,j)];
-                d += x[i] * x[j] * aij_mat[(i,j)] * alpha_ij * (1.0 - kij);
+                b += two_xi_xj * bij_mat[(i,j)];
+                c += two_xi_xj * cij_mat[(i,j)];
+                d += two_xi_xj * aij_mat[(i,j)] * alpha_ij * (1.0 - kij)
                 
 
             }
@@ -92,8 +95,8 @@ impl MixingRuleModel for  Quadratic {
         for i in 0..n {
             for j in 0..n{
 
-                let dkij = kij_mat[(i,j)].b;
-                let kij = kij_mat[(i,j)].a + dkij * t;
+                let kij = kij_mat[(i,j)].value(t);
+                let dkij = kij_mat[(i,j)].dt(t);
                  
                 let ai_aj = [ai[i] * alpha[i] , ai[j] * alpha[j]];
                 let dai_daj = [ai[i] * dalpha_dt[i] , ai[j] * dalpha_dt[j]];
@@ -138,7 +141,8 @@ impl MixingRuleModel for  Quadratic {
                 // let bij = 0.5 * (bc[i] + bc[j]);
                 let alpha_ij = combr.alpha_ij(alpha[i], alpha[j]);
 
-                let kij = kij_mat[(i,j)].a + kij_mat[(i,j)].b * t;
+                let kij = kij_mat[(i,j)].value(t);
+                // let kij = kij_mat[(i,j)].a + kij_mat[(i,j)].b * t;
 
                 // let [ai, aj] = [ac[i] * alpha[i], ac[j] * alpha[j]];
                 // let sqrt = (ai * aj).sqrt();

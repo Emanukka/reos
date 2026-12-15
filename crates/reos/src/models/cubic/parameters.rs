@@ -1,47 +1,16 @@
 use ndarray::{Array1, Array2};
 use serde::{Deserialize, Serialize};
 
+use crate::models::cubic::models::{CubicModel,CubicModelTrait};
+
 use super::alpha::{Alpha, AlphaRecord};
-use super::models::{CubicModels,CubicModel};
 use super::mixing_rule::{MixingRule,MixingRuleModel};
 use super::combining_rule::{CombiningRule,CombiningRuleModel};
 
+use super::binary::{Kij, CubicBinaryRecord};
 use super::options::*;
 
 
-
-#[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
-#[serde(rename_all = "lowercase")]
-#[serde(deny_unknown_fields)]
-/// kij(T) = a + b * T
-pub struct Kij{ 
-    #[serde(default)]
-    pub a:f64,
-    #[serde(default)]
-    pub b:f64   
-}
-
-
-#[derive(Clone,Debug,Serialize, Deserialize)]
-pub struct CubicBinaryRecord{
-
-    pub kij: Kij,
-    // pub kij:f64,
-    // #[serde(default)]
-    // pub lij:f64
-}
-
-// #[derive(Clone,Debug,Serialize, Deserialize)]
-// pub struct CubicPureRecord{
-// 
-    // pub tc:f64,
-    // pub pc:Option<f64>,
-    // pub a:Option<f64>,
-    // pub b:Option<f64>,
-    // pub c:Option<f64>,
-    // pub alpha:AlphaRecord
-// 
-// }
 #[derive(Clone,Debug,Serialize, Deserialize)]
 pub struct CubicPureRecord{
 
@@ -97,7 +66,7 @@ impl CubicPureRecord {
     }
 
     pub fn regressed_soave(a:f64, b:f64, tc:f64, c1:f64, c:Option<f64>) -> Self {
-        Self::regressed(a, b, tc, AlphaRecord::SoaveCPA { c1 }, c)
+        Self::regressed(a, b, tc, AlphaRecord::SoaveCpa { c1 }, c)
     }
     
 }
@@ -121,11 +90,12 @@ pub struct CubicParameters {
     pub tc:Vec<f64>,
     pub pc:Vec<f64>,
     pub kij:Array2<Kij>,
-    pub model:CubicModels,
+    pub model:CubicModel,
     pub combr:CombiningRule,
     pub mix: MixingRule,
     pub alpha:Alpha,
     pub properties: crate::parameters::Properties,
+    // pub binary_records:Vec<(usize, usize, CubicBinaryRecord)>
 
 }
 
@@ -144,8 +114,7 @@ impl crate::parameters::Parameters for CubicParameters {
 
         let n = pure.len();
         
-        let model: CubicModels = opt.cubic_model.into();
-        let alpha: Alpha = opt.alpha_model.into();
+        let model: CubicModel = opt.model.into();
         let combr: CombiningRule = opt.combining_rule.into();
         let mix = opt.mixing_rule.into();
         
@@ -184,7 +153,6 @@ impl crate::parameters::Parameters for CubicParameters {
 
         }
 
-
         binary.into_iter().for_each(|((i,j),b)| {
 
             kij[(i,j)] = b.kij.clone();
@@ -192,7 +160,7 @@ impl crate::parameters::Parameters for CubicParameters {
 
         });
 
-        let alpha = alpha.build(&properties.names, alpha_records, &model)?;
+        let alpha = opt.alpha.build(&properties.names, alpha_records, &model)?;
         let [aij, bij, cij] = combr.apply(a_, b_, c);
         // let options = CubicOptions::new(model, alpha, combr, mix);
         Ok(
@@ -208,6 +176,7 @@ impl crate::parameters::Parameters for CubicParameters {
             alpha,
             kij,
             properties,
+            // binary_records
         })
 
 
@@ -215,33 +184,7 @@ impl crate::parameters::Parameters for CubicParameters {
 }
 
 
-impl std::fmt::Display for Kij {
 
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-
-        write!(f, "({},{})", self.a, self.b)
-        
-    }
-}
-impl std::fmt::Display for CubicBinaryRecord {
-
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        
-        write!(f, "kij{}", self.kij)
-
-    }
-}
-
-impl Default for Kij {
-    fn default() -> Self {
-        Self { a: 0., b: 0. }
-    }
-} 
-impl Default for CubicBinaryRecord {
-    fn default() -> Self {
-        Self { kij: Kij::default() }
-    }
-} 
 
 impl std::fmt::Display for CubicParameters {
 
@@ -319,47 +262,3 @@ impl std::fmt::Display for CubicParameters {
     }
 }
 
-#[cfg(test)]
-mod tests{
-    
-    use serde::{Serialize, Deserialize};
-    #[derive(Serialize, Deserialize, Debug, PartialEq)]
-    #[serde(rename = "kij")]
-    struct Kij{
-        a:f64,
-        #[serde(default)]
-        b:f64   
-    }
-
-
-    #[test]
-    fn test1(){
-
-        let kij: Kij = Kij { a: 1., b: 2. };
-
-        let s = r#"
-        {
-            "a":1.0,
-            "b":2.0
-        }
-
-        "#;
-        
-        assert_eq!(serde_json::from_str::<Kij>(s).unwrap(), kij);
-    }   
-    #[test]
-    fn test2(){
-
-        let kij: Kij = Kij { a: 1., b: 0.};
-
-        let s = r#"
-        {
-            "a":1.0
-        }
-
-        "#;
-        
-        assert_eq!(serde_json::from_str::<Kij>(s).unwrap(), kij);
-    }   
-
-}
