@@ -1,86 +1,15 @@
-use ndarray::{Array1, Array2};
-use serde::{Deserialize, Serialize};
+use ndarray::Array2;
 
 use crate::models::cubic::models::{CubicModel,CubicModelTrait};
 
-use super::alpha::{Alpha, AlphaRecord};
+use super::alpha::Alpha;
 use super::mixing_rule::{MixingRule,MixingRuleModel};
 use super::combining_rule::{CombiningRule,CombiningRuleModel};
 
 use super::binary::{Kij, CubicBinaryRecord};
-use super::config::*;
+use super::config::CubicConfig;
 
-
-#[derive(Clone,Debug,Serialize, Deserialize)]
-pub struct CubicPureRecord{
-
-    pub tc:f64,
-    pub c:Option<f64>, //Volume translation 
-    #[serde(flatten)]
-    pub parameters: PureParameters,
-    // #[serde(flatten)]
-    pub alpha:AlphaRecord,
-
-}
-
-#[derive(Clone,Debug,Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum PureParameters{
-
-    Classic{
-        pc:f64,
-    },
-
-    Regressed{
-        #[serde(alias="a0")]
-        a:f64,
-        b:f64,
-    }
-}
-
-impl std::fmt::Display for PureParameters {
-
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        
-        match self{
-            Self::Classic { pc } => write!(f, "{pc} Pa",),
-            Self::Regressed { a, b } => write!(f, "a={a}, b={b}")
-        }
-        
-    }
-}
-impl CubicPureRecord {
-
-    pub fn classic(tc:f64, pc:f64, alpha:AlphaRecord, c:Option<f64>,) -> Self {
-        let parameters = PureParameters::Classic { pc };
-        Self { tc, parameters, c, alpha }
-    }
-    pub fn regressed(a:f64, b:f64, tc:f64, alpha:AlphaRecord, c:Option<f64>,) -> Self {
-        let parameters = PureParameters::Regressed { a, b } ;
-        Self { tc, parameters, c, alpha }
-    }
-
-    pub fn classic_soave(tc:f64, pc:f64, w:f64, c:Option<f64>) -> Self {
-
-        Self::classic(tc, pc, AlphaRecord::Soave { w }, c )
-    }
-
-    pub fn regressed_soave(a:f64, b:f64, tc:f64, c1:f64, c:Option<f64>) -> Self {
-        Self::regressed(a, b, tc, AlphaRecord::SoaveCpa { c1 }, c)
-    }
-    
-}
-
-
-impl std::fmt::Display for CubicPureRecord {
-
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        
-        write!(f, "CubicPureRecord(tc={} K, {}, {})", self.tc, self.parameters, self.alpha)
-
-    }
-}
-
+pub use super::pure::{CubicPureRecord, PureParameters};
 
 #[derive(Clone,Debug)]
 pub struct CubicParameters {
@@ -96,7 +25,6 @@ pub struct CubicParameters {
     pub alpha     : Alpha,
     pub config    : CubicConfig,
     pub properties: crate::parameters::Properties,
-    // pub binary_records:Vec<(usize, usize, CubicBinaryRecord)>
 
 }
 
@@ -104,7 +32,6 @@ pub struct CubicParameters {
 
 impl crate::parameters::Parameters for CubicParameters {
     type Pure = CubicPureRecord;
-            config,
     type Binary = CubicBinaryRecord;
     type Config = CubicConfig;
 
@@ -124,9 +51,9 @@ impl crate::parameters::Parameters for CubicParameters {
 
         let [mut a_, mut b_] = [Vec::with_capacity(n), Vec::with_capacity(n)];
 
-        let mut c = Vec::with_capacity(n);
-        let mut tc= Vec::with_capacity(n);
-        let mut pc_= Vec::with_capacity(n); 
+        let mut c             = Vec::with_capacity(n);
+        let mut tc            = Vec::with_capacity(n);
+        let mut pc_           = Vec::with_capacity(n);
         let mut alpha_records = Vec::with_capacity(n);
         // let mut binary_ = Array2::default((n,n));
         let mut kij = Array2::default((n,n));
@@ -177,6 +104,7 @@ impl crate::parameters::Parameters for CubicParameters {
             combr,
             alpha,
             kij,
+            config,
             properties,
             // binary_records
         })
@@ -261,4 +189,3 @@ impl std::fmt::Display for CubicParameters {
 
     }
 }
-
