@@ -57,8 +57,8 @@ mod from_classic{
 
         let br = BinaryRecord::new(mb, "water", "carbon dioxide");
         
-        // let options = CubicOptions::new(PR78.into(), Alpha::soave(), MixingRule::default());
-        let options = CubicOptions::classic_soave(CubicModel::PR78(PR78));
+        // let options = CubicConfig::new(PR78.into(), Alpha::soave(), MixingRule::default());
+        let options = CubicConfig::classic_soave(CubicModel::PR78(PR78));
 
         let p = CubicParameters::new(vec![pr1, pr2], vec![br], options).unwrap();
 
@@ -120,8 +120,8 @@ use super::*;
 
         let br = BinaryRecord::new(mb, "water", "carbon dioxide");
         
-        // let options = CubicOptions::new(PR78.into(), Alpha::soave(), MixingRule::default());
-        let options = CubicOptions::classic_soave(CubicModel::PR78(PR78));
+        // let options = CubicConfig::new(PR78.into(), Alpha::soave(), MixingRule::default());
+        let options = CubicConfig::classic_soave(CubicModel::PR78(PR78));
 
         let p = CubicParameters::new(vec![pr1, pr2], vec![br], options).unwrap();
 
@@ -140,7 +140,7 @@ use super::*;
 #[test]
 fn options(){
 
-    let options = CubicOptions::classic_soave(CubicModel::SRK(SRK));
+    let options = CubicConfig::classic_soave(CubicModel::SRK(SRK));
 
     let s = r#"
     {
@@ -151,7 +151,7 @@ fn options(){
 
     assert_eq!(options, serde_json::from_str(s).unwrap());
 
-    let options = CubicOptions::classic_soave(CubicModel::PR78(PR78));
+    let options = CubicConfig::classic_soave(CubicModel::PR78(PR78));
 
     let s = r#"
     {
@@ -162,7 +162,7 @@ fn options(){
 
     assert_eq!(options, serde_json::from_str(s).unwrap());
 
-    let options = CubicOptions::classic(CubicModel::PR78(PR78), AlphaOption::Twu91);
+    let options = CubicConfig::classic(CubicModel::PR78(PR78), AlphaOption::Twu91);
 
     let s = r#"
     {

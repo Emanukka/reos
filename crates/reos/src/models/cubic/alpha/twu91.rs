@@ -124,7 +124,7 @@ mod tests {
 // mod tests {
 //     use approx::assert_relative_eq;
 
-//     use crate::models::cubic::{_alpha::{AlphaModel, AlphaOption, AlphaRecord, Alpha, CubicOptions}, models::{PR78}};
+//     use crate::models::cubic::{_alpha::{AlphaModel, AlphaOption, AlphaRecord, Alpha, CubicConfig}, models::{PR78}};
 
 
 
@@ -133,7 +133,7 @@ mod tests {
 
 //         let alpha = AlphaOption::Twu91;
 //         let model = PR78.into();
-//         let options = CubicOptions::new(alpha, model);
+//         let options = CubicConfig::new(alpha, model);
         
 //         let r = AlphaRecord::Twu91 { l:0.28726, m:0.83405 , n:2.01991 }; 
 //         let alpha = Alpha::build(&[""], vec![r], &options).unwrap();

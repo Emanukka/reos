@@ -10,7 +10,7 @@ pub mod recipes{
 
     use crate::models::associative::combining_rule::CombiningRuleOption;
     use crate::models::associative::parameters::{AssociationBinaryRecord, AssociationPureRecord};
-    use crate::models::cpa::parameters::{CPABinaryRecord, CPAOptions, CPAParameters, CPAPureRecord};
+    use crate::models::cpa::parameters::{CPABinaryRecord, CPAConfig, CPAParameters, CPAPureRecord};
     use crate::models::cpa::rdf::RDFmodelOption;
     use crate::models::cpa::{Binary, CPA, Pure};
     use crate::models::cubic::binary::{CubicBinaryRecord, Kij};
@@ -19,7 +19,7 @@ pub mod recipes{
     
     pub fn scpa(pure_records: Vec<Pure>, binary_records: Vec<Binary>)->Result<CPA, Box<dyn std::error::Error>>{
 
-        let options = CPAOptions::default();
+        let options = CPAConfig::default();
         let parameters = CPAParameters::new(pure_records, binary_records, options)?;
         println!("{}",&parameters);
 
@@ -27,9 +27,9 @@ pub mod recipes{
     }
     pub fn cpa_cs(pure_records: Vec<Pure>, binary_records: Vec<Binary>)->Result<CPA, Box<dyn std::error::Error>>{
 
-        let options = CPAOptions {
+        let options = CPAConfig {
             rdf_model: RDFmodelOption::CS,
-            ..CPAOptions::default()
+            ..CPAConfig::default()
         };
         let parameters = CPAParameters::new(pure_records, binary_records, options)?;
         println!("{}",&parameters);

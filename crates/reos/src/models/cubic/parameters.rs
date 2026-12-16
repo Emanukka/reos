@@ -84,16 +84,17 @@ impl std::fmt::Display for CubicPureRecord {
 
 #[derive(Clone,Debug)]
 pub struct CubicParameters {
-    pub aij: Array2<f64>,
-    pub bij: Array2<f64>,
-    pub cij: Array2<f64>,
-    pub tc:Vec<f64>,
-    pub pc:Vec<f64>,
-    pub kij:Array2<Kij>,
-    pub model:CubicModel,
-    pub combr:CombiningRule,
-    pub mix: MixingRule,
-    pub alpha:Alpha,
+    pub aij       : Array2<f64>,
+    pub bij       : Array2<f64>,
+    pub cij       : Array2<f64>,
+    pub tc        : Vec<f64>,
+    pub pc        : Vec<f64>,
+    pub kij       : Array2<Kij>,
+    pub model     : CubicModel,
+    pub combr     : CombiningRule,
+    pub mix       : MixingRule,
+    pub alpha     : Alpha,
+    pub config    : CubicConfig,
     pub properties: crate::parameters::Properties,
     // pub binary_records:Vec<(usize, usize, CubicBinaryRecord)>
 
@@ -103,8 +104,9 @@ pub struct CubicParameters {
 
 impl crate::parameters::Parameters for CubicParameters {
     type Pure = CubicPureRecord;
+            config,
     type Binary = CubicBinaryRecord;
-    type Config = CubicOptions;
+    type Config = CubicConfig;
 
     fn from_raw(
         pure:Vec<Self::Pure>, 
@@ -114,9 +116,9 @@ impl crate::parameters::Parameters for CubicParameters {
 
         let n = pure.len();
         
-        let model: CubicModel = config.model.into();
-        let combr: CombiningRule = config.combining_rule.into();
-        let mix = config.mixing_rule.into();
+        let model: CubicModel = config.model.clone().into();
+        let combr: CombiningRule = config.combining_rule.clone().into();
+        let mix = config.mixing_rule.clone().into();
         
         let properties = properties.unwrap_or_default();
 
@@ -162,7 +164,7 @@ impl crate::parameters::Parameters for CubicParameters {
 
         let alpha = config.alpha.build(&properties.names, alpha_records, &model)?;
         let [aij, bij, cij] = combr.apply(a_, b_, c);
-        // let options = CubicOptions::new(model, alpha, combr, mix);
+        // let options = CubicConfig::new(model, alpha, combr, mix);
         Ok(
         Self{
             aij,
@@ -246,10 +248,8 @@ impl std::fmt::Display for CubicParameters {
             // .collect::<Vec<_>>()
             // .join("\n\t       ");
 
-            write!(f, "CubicParameters(\n\tmodel={:?}, mixing_rule={:?}, combining_rule={:?},\n\ttc={:?},\n\t{},\n\taij=[{}],\n\tbij=[{}],\n\tkij=[{}]\n)",
-                self.model.to_string(),
-                self.mix.to_string(),
-                self.combr.to_string(),
+            write!(f, "CubicParameters(\n\tconfig={:?},\n\ttc={:?},\n\t{},\n\taij=[{}],\n\tbij=[{}],\n\tkij=[{}]\n)",
+                serde_json::to_string(&self.config),
                 self.tc,
                 self.alpha.to_string(),
                 ab[0],

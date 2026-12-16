@@ -5,7 +5,7 @@ use crate::models::associative::parameters::*;
 
 use crate::models::cpa::rdf::{RDF, RDFcpa, RDFmodel, RDFmodelOption};
 use crate::models::cubic::binary::CubicBinaryRecord;
-use crate::models::cubic::config::CubicOptions;
+use crate::models::cubic::config::CubicConfig;
 use crate::models::cubic::models::{CubicModel, SRK};
 use crate::models::cubic::parameters::{CubicParameters, CubicPureRecord};
 use crate::parameters::Parameters;
@@ -45,11 +45,11 @@ pub struct CPABinaryRecord {
 }
 
 #[derive(Serialize,Deserialize)]
-pub struct CPAOptions{
+pub struct CPAConfig{
 
     pub rdf_model: RDFmodelOption,
     #[serde(flatten)]
-    pub cubic_options: CubicOptions
+    pub cubic_options: CubicConfig
 }
 
 
@@ -84,7 +84,7 @@ impl Parameters for CPAParameters {
 
     type Pure = CPAPureRecord;
     type Binary = CPABinaryRecord;
-    type Config = CPAOptions;
+    type Config = CPAConfig;
 
     fn from_raw(pure:Vec<Self::Pure>, binary: crate::parameters::BinaryMap<Self::Binary>, properties: Option<crate::parameters::Properties>, config: Self::Config) -> Result<Self, Box<dyn std::error::Error>> {
         
@@ -137,12 +137,12 @@ impl std::fmt::Display for CPAPureRecord {
     }
 }
 
-impl Default for CPAOptions {
+impl Default for CPAConfig {
 
     fn default() -> Self {
         
         let rdf_model = RDFmodelOption::default();
-        let cubic_options = CubicOptions::classic_soave(CubicModel::SRK(SRK));
+        let cubic_options = CubicConfig::classic_soave(CubicModel::SRK(SRK));
         Self { rdf_model, cubic_options }
     }
     

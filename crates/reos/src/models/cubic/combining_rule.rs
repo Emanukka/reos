@@ -15,7 +15,7 @@ pub trait CombiningRuleModel {
 
     fn to_string(&self) -> String;
 }   
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize,Clone, Debug, PartialEq)]
 pub struct Classic;
 
 impl CombiningRuleModel for Classic {
@@ -71,49 +71,32 @@ impl CombiningRuleModel for Classic {
 }
 
 #[enum_dispatch(CombiningRuleModel)]
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize,Clone, Debug, PartialEq)]
 pub enum CombiningRule {
     Classic,
 }
 
 
-
-#[derive(Clone, Debug, Serialize, Deserialize,PartialEq)]
-#[serde(rename_all = "lowercase")]
-pub enum CombiningRuleOption {
-    Classic,
-}
-
-impl Default for CombiningRuleOption {
+impl Default for CombiningRule {
     fn default() -> Self {
-        Self::Classic
+        Self::Classic(Classic)
     }
 }
 
-impl From<CombiningRuleOption> for CombiningRule {
-    
-    fn from(value: CombiningRuleOption) -> Self {
+
+
+// #[cfg(test)]
+// mod tests {
+
+//     use super::*;
+
+
+//     #[test]
+//     fn assert_model_parse() {
+
+//         let classic:CombiningRule = CombiningRuleOption::Classic.into();
+
+//         assert_eq!(classic, CombiningRule::Classic(Classic));
         
-        match value {
-
-            CombiningRuleOption::Classic => Classic.into(),
-
-        }    
-    }
-}
-
-#[cfg(test)]
-mod tests {
-
-    use super::*;
-
-
-    #[test]
-    fn assert_model_parse() {
-
-        let classic:CombiningRule = CombiningRuleOption::Classic.into();
-
-        assert_eq!(classic, CombiningRule::Classic(Classic));
-        
-    }
-}
+//     }
+// }

@@ -21,8 +21,8 @@ pub trait MixingRuleModel: Clone + std::fmt::Debug{
     fn to_string(&self)->String;
 }
 
-#[derive(Clone,Debug, PartialEq)]
-pub struct Quadratic;
+#[derive(Serialize, Deserialize, Clone,Debug, PartialEq)]
+pub struct Quadratic;   
 
 
 
@@ -168,49 +168,14 @@ impl MixingRuleModel for  Quadratic {
 }
 
 #[enum_dispatch(MixingRuleModel)]
-#[derive(Clone,Debug, PartialEq)]
+#[derive(Serialize,Deserialize,Clone,Debug, PartialEq)]
+#[serde(rename_all = "lowercase")]
 pub enum MixingRule{
     Quadratic,
 }
 
-#[derive(Clone,Debug,Serialize,Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
-
-pub enum MixingRuleOption {
-    Quadratic,
-}
-
-impl Default for MixingRuleOption {
-    
+impl Default for MixingRule {
     fn default() -> Self {
-        Self::Quadratic
-    }
-}
-
-impl From<MixingRuleOption> for MixingRule {
-    
-    fn from(value: MixingRuleOption) -> Self {
-        
-        match value {
-
-            MixingRuleOption::Quadratic => Quadratic.into(),
-
-        }    
-    }
-}
-
-
-#[cfg(test)]
-mod tests {
-
-    use super::*;
-
-    #[test]
-    fn assert_model_parse() {
-
-        let quad:MixingRule = MixingRuleOption::Quadratic.into();
-
-        assert_eq!(quad, MixingRule::Quadratic(Quadratic));
-        
+        Self::Quadratic(Quadratic)
     }
 }
