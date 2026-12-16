@@ -14,7 +14,7 @@ pub mod recipes{
     use crate::models::cpa::rdf::RDFmodelOption;
     use crate::models::cpa::{Binary, CPA, Pure};
     use crate::models::cubic::binary::{CubicBinaryRecord, Kij};
-    use crate::models::cubic::parameters::CubicPureRecord;
+    use crate::models::cubic::pure::CubicPureRecord;
     use crate::parameters::{BinaryRecord, Parameters, PureRecord};
     
     pub fn scpa(pure_records: Vec<Pure>, binary_records: Vec<Binary>)->Result<CPA, Box<dyn std::error::Error>>{

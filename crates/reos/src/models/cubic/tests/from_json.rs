@@ -6,7 +6,7 @@ use crate::models::cubic::Cubic;
 use crate::models::cubic::models::{CubicModel, PR78, SRK};
 use crate::parameters::{PureRecord, BinaryRecord,Parameters};
 use crate::residual::Residual;
-use super::super::parameters::{CubicPureRecord, CubicParameters};
+use super::super::{parameters::CubicParameters, pure::CubicPureRecord};
 use super::super::binary::CubicBinaryRecord;
 use super::super::config::*;
 

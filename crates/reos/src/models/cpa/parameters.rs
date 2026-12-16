@@ -7,7 +7,7 @@ use crate::models::cpa::rdf::{RDF, RDFcpa, RDFmodel, RDFmodelOption};
 use crate::models::cubic::binary::CubicBinaryRecord;
 use crate::models::cubic::config::CubicConfig;
 use crate::models::cubic::models::{CubicModel, SRK};
-use crate::models::cubic::parameters::{CubicParameters, CubicPureRecord};
+use crate::models::cubic::{parameters::CubicParameters, pure::CubicPureRecord};
 use crate::parameters::Parameters;
 
 

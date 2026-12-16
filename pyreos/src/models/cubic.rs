@@ -9,13 +9,14 @@ use crate::impl_py_pure_record;
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::pyfunction;
 // reos
-use reos::models::cubic::Cubic;
-use reos::models::cubic::models::CubicModelTrait;
-use reos::models::cubic::{parameters::{CubicParameters,CubicBinaryRecord, CubicPureRecord},alpha::Alpha};
+use reos::models::cubic::{
+    alpha::Alpha, binary::CubicBinaryRecord, models::CubicModelTrait, parameters::CubicParameters,
+    pure::CubicPureRecord, Cubic,
+};
 
 // pyo3
 use numpy::{PyArray1, PyArrayMethods, ToPyArray};
-use pyo3::{Bound, PyAny, PyErr, PyResult, Python, types::{IntoPyDict, PyDict, PyFloat, PyInt, PyList, PyString}};
+use pyo3::{Bound, PyAny, PyErr, PyResult, Python, types::{IntoPyDict, PyDict, PyDictMethods, PyFloat, PyInt, PyList, PyString}};
 // use crate::{contribution::PyContribution, eos::PyEquationOfState};
 use reos::state::eos::EquationOfState;
 // use reos::parameters::{Parameters,PureRecord,BinaryRecord};
@@ -69,53 +70,36 @@ impl PyCubicParameters {
 
         Ok(self.0.cij.to_pyarray(py))
     }
-    #[getter]    
-    pub fn kij_a<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, numpy::PyArray2<f64>>> {
+    // #[getter]    
+    // pub fn kij<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, numpy::PyArray2<f64>>> {
 
-        let k_ij = &self.0.kij;
-        // let n = k_ij.len();
-        let n = self.0.tc.len();
-        let k_ij_a = ndarray::Array2::from_shape_fn((n, n), |(i,j)| {
-            k_ij[(i,j)].a
-        });
+    //     let k_ij = &self.0.kij;
+    //     // let n = k_ij.len();
+    //     let n = self.0.tc.len();
+    //     // let k_ij_a = ndarray::Array2::from_shape_fn((n, n), |(i,j)| {
+    //     //     k_ij[(i,j)]
+    //     // });
         
-        Ok(k_ij_a.to_pyarray(py))
-    }
-    #[getter]    
-    pub fn kij_b<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, numpy::PyArray2<f64>>> {
+    //     Ok(k_ij.to_pyarray(py))
+    // }
 
-        let k_ij = &self.0.kij;
-        // let n = k_ij.len();
-        let n = self.0.tc.len();
-        let k_ij_b = ndarray::Array2::from_shape_fn((n, n), |(i,j)| {
-            k_ij[(i,j)].b
-        });
-        
-        Ok(k_ij_b.to_pyarray(py))
-    }
-    #[getter]    
-    pub fn alpha_parameters<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, numpy::PyArray2<f64>>> {
+    /// Return Soave vectors or a Twu91 matrix with columns l, m, and n.
+    #[getter]
+    pub fn alpha_parameters<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let parameters = PyDict::new(py);
 
-        let alpha = &self.0.alpha;
-        let n = self.0.tc.len();
-
-        match alpha {
-            Alpha::Soave(inner) => {
-
-                let parameters = &inner.0;
-                let arr = ndarray::Array2::from_shape_fn((n, 1), |(i, _)| {parameters[i]});
-                Ok(arr.to_pyarray(py))
-
+        match &self.0.alpha {
+            Alpha::Soave(soave) => {
+                parameters.set_item("acentric_factor", soave.acentric_factor.to_pyarray(py))?;
+                parameters.set_item("kappa", soave.kappa.to_pyarray(py))?;
             }
-            Alpha::Twu91(inner) => {
-                let parameters = &inner.0;
-                let arr = ndarray::Array2::from_shape_fn((n, 3), |(i, j)| {
-                    parameters[i][j]
-                });
-                Ok(arr.to_pyarray(py))
-
+            Alpha::Twu91(twu91) => {
+                let lmn = ndarray::Array2::from_shape_fn((twu91.0.len(), 3), |(i, j)| twu91.0[i][j]);
+                parameters.set_item("lmn", lmn.to_pyarray(py))?;
             }
         }
+
+        Ok(parameters)
     }
     // #[getter]
     // gambiarra
@@ -244,5 +228,5 @@ impl PyCubicParameters {
 // type PR78Parameters = CubicParameters<PR78_MARKER>;
 // type PR76Parameters = CubicParameters<PR76>;
 
-// impl_parameters!(PyCubicParameters, CubicParameters, PyCubicPureRecord, PyCubicBinaryRecord, "CubicParameters", CubicOptions, "../../docs/cubic/parameters.md",);
+// impl_parameters!(PyCubicParameters, CubicParameters, PyCubicPureRecord, PyCubicBinaryRecord, "CubicParameters", CubicConfig, "../../docs/cubic/parameters.md",);
 // 

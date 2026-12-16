@@ -85,17 +85,8 @@ mod tests {
 
     #[test]
     fn test2() {
-        let kij = Kij::Cons(1.);
-
-        let s = r#"
-        {
-            "kij": 1.0
-        }
-        "#;
-
-        assert_eq!(
-            serde_json::from_str::<CubicBinaryRecord>(s).unwrap().kij,
-            kij
-        );
+        let record: CubicBinaryRecord = serde_json::from_str(r#"{"kij": 1.0}"#).unwrap();
+        assert_eq!(record.kij, Kij::Cons(1.0));
+        assert_eq!(serde_json::to_string(&record).unwrap(), r#"{"kij":1.0}"#);
     }
 }

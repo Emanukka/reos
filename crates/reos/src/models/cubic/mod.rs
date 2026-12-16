@@ -20,6 +20,7 @@ pub mod combining_rule;
 pub mod mixing_rule;
 pub mod config;
 pub mod binary;
+pub mod pure;
 
 #[cfg(test)]
 pub mod tests;

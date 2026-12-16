@@ -29,7 +29,7 @@ impl<M:Display> Display for PureRecord<M> {
     }
 }
 
-impl<M> PureRecord<M>{
+impl<M: serde::Serialize> PureRecord<M>{
     
     pub fn new<T:ToString>(molar_weight:f64,name: T, model_record: M)->Self{
         
