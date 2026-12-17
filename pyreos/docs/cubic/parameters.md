@@ -17,4 +17,5 @@ All of them must have the `config` field, which has the following fields:
   - `twu91`: α(Tᵣ)= Tᵣᴺ⁽ᴹ⁻¹⁾exp[ L(1 - Tᵣᴹᴺ)]
   The default value is `soave`
 
-The component's parameters must be consistent with the configuration chosen by the user
+The component's parameters must be consistent with the configuration chosen by the user.
+Otherwise, a error will be raised
