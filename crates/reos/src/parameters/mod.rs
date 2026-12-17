@@ -84,6 +84,7 @@ pub trait Parameters: Display {
     }
 
 
+    fn properties(&self)->&Properties;
     fn build_pure(pure_record:PureRecord<Self::Pure>, config:Self::Config) -> Result<Self,Box<dyn Error>> where Self: Sized{
 
         Self::new(vec![pure_record], vec![], config )

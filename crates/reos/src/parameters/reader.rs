@@ -263,6 +263,9 @@ mod tests{
         type Pure = PureModelTest;
         type Binary =  BinaryModelTest;
         type Config = ();
+        fn properties(&self)->&Properties {
+            &self.prop
+        }
         fn from_raw(pure:Vec<PureModelTest>, binary: crate::parameters::BinaryMap<BinaryModelTest>, properties:Properties, _: ()) -> Result<Self, Box<dyn Error>> {
             // let pure = pure.iter().map(|x| x)
             Ok(Self {
@@ -298,11 +301,10 @@ mod tests{
         //  PureRecord<CPAPureRecord>
         let path = "src/parameters/dummy_data/parameters1.json";
 
-        let err:Box<dyn Error> = p_from_file::<Pure, &str>(
+        let err:Box<dyn Error> = p_from_file::<PureModelTest, &str>(
             &vec!["methanol", "ethanol", "carbon dioxide"],
             &path
         ).unwrap_err();
-
         let err:Option<&RecordError> = err.downcast_ref();
         assert_eq!(err.unwrap(), &RecordError::NotFound("methanol, ethanol".into(), path.into()));
 
@@ -319,7 +321,7 @@ mod tests{
         let sets = [names1, names2];
         let ppath1 = "src/parameters/dummy_data/parameters1.json";
 
-        let err = p_from_files::<Pure, &str>(&sets,&[ppath1]).unwrap_err();
+        let err = p_from_files::<PureModelTest, &str>(&sets,&[ppath1]).unwrap_err();
 
         assert!(err.len() == 1);
 
@@ -341,7 +343,7 @@ mod tests{
 
         let ppath1 = "src/parameters/dummy_data/parameters3.json";
 
-        let err = b_from_files::<Binary, &str>(sets,&[ppath1, ppath1, ppath1]).unwrap_err();
+        let err = b_from_files::<BinaryModelTest, &str>(sets,&[ppath1, ppath1, ppath1]).unwrap_err();
 
         assert!(err.len() == 1);
         let err: &RecordError = err[0].downcast_ref().unwrap();

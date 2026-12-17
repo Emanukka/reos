@@ -68,6 +68,10 @@ impl Parameters for AssociativeParameters {
         )
 
     }
+
+    fn properties(&self)->&Properties {
+        panic!()
+    }
 }
 
 impl std::fmt::Display for AssociativeParameters {

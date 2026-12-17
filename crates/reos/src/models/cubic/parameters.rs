@@ -111,6 +111,10 @@ impl crate::parameters::Parameters for CubicParameters {
 
 
     }
+
+    fn properties(&self)->&crate::parameters::Properties {
+        &self.properties
+    }
 }
 
 

@@ -48,7 +48,6 @@ pub struct CPABinaryRecord {
 pub struct CPAConfig{
 
     pub rdf_model: RDFmodelOption,
-    #[serde(flatten)]
     pub cubic_options: CubicConfig
 }
 
@@ -125,6 +124,10 @@ impl Parameters for CPAParameters {
             rdf
         })
 
+    }
+
+    fn properties(&self)->&crate::parameters::Properties {
+        self.cubic.properties()
     }
 }
 
