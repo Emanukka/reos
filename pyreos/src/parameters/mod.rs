@@ -9,6 +9,42 @@
 //! - `impl_py_pure_record!`
 //! - `impl_py_binary_record!`
 //! 
+//! Futhermore, implement the PyProperties object, which
+//! store non-specific data of the model (such molar weight and the names
+//! of species)
+
+
+/// Properties of the Residual Model.
+///
+/// Store metadata of the residual model:
+/// - names
+/// - molar weight
+#[pyo3::pyclass(name="Properties")]
+#[derive(Clone)]
+pub struct PyProperties(pub reos::parameters::Properties);
+
+#[pyo3::pymethods]
+impl PyProperties {
+    
+        
+    #[getter]
+    pub fn molar_weight<'py>(&self, py: pyo3::Python<'py>) -> pyo3::Bound<'py, numpy::PyArray1<f64>> {
+        numpy::ToPyArray::to_pyarray(
+            &self.0.molar_weight, py)
+    }
+    #[getter]
+    pub fn names(&self) -> Vec<String> {
+
+        self.0.names.clone()
+    }
+
+    pub fn __repr__(&self) -> pyo3::PyResult<String> {
+        Ok(format!(
+            "Properties(names={:?}, molar_weight={:?})",
+            self.0.names, self.0.molar_weight.as_slice()
+        ))
+    }
+}
 
 #[macro_export]
 macro_rules! impl_py_pure_record {
@@ -231,6 +267,17 @@ macro_rules! impl_py_parameters {
 
                 }
 
+                /// Get the Properties of the Residual Model.
+                ///
+                /// The Properties objetc store the non-specific data of the residual model
+                /// - names
+                /// - molar weight
+                fn properties(&self) -> crate::parameters::PyProperties {
+
+                    let props = self.0.properties();
+
+                    crate::parameters::PyProperties(props.clone())
+                }
                 fn __repr__(&self) -> String {
                     self.0.to_string()
                 }

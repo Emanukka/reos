@@ -46,11 +46,6 @@ macro_rules! impl_contribution {
     ) => {
         impl Residual for $enum {
             
-            fn molar_weight(&self) -> &Array1<f64> {
-                match self {
-                    $( $enum::$variant(model) => model.molar_weight(), )+
-                }
-            }
             fn df_dv(&self,t:f64,d:f64,x:&Array1<f64>) -> f64 {
                 match self {
                     $( $enum::$variant(model) => model.df_dv(t,d,x), )+
@@ -81,15 +76,9 @@ macro_rules! impl_contribution {
                 }
             }
 
-            fn components(&self) -> usize {
+            fn properties(&self) -> &reos::parameters::Properties {
                 match self {
-                    $( $enum::$variant(model) => model.components(), )+
-                }
-            }
-            
-            fn get_properties(&self) -> &reos::parameters::Properties {
-                match self {
-                    $( $enum::$variant(model) => model.get_properties(), )+
+                    $( $enum::$variant(model) => model.properties(), )+
                 }
             }
         }

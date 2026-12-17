@@ -30,38 +30,6 @@ use crate::contribution::PyContribution;
 #[derive(Clone)]
 pub struct PyEquationOfState( pub Arc<EquationOfState<PyContribution>> );
 
-/// Properties of the Equation of State.
-///
-/// Components names and molar weights. 
-#[pyclass(name="Properties")]
-#[derive(Clone)]
-pub struct PyProperties(pub Properties);
-
-#[pymethods]
-impl PyProperties {
-    
-        
-    #[getter]
-    pub fn molar_weight<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<f64>> {
-        // todo: modify to not copy the array data
-        let molar_weight = &self.0.molar_weight;
-        let mw = molar_weight.to_pyarray(py);
-        mw
-        
-    }
-
-    #[getter]
-    pub fn components(&self) -> Vec<String> {
-        self.0.names.clone()
-    }
-
-    pub fn __repr__(&self) -> PyResult<String> {
-        Ok(format!(
-            "Properties(components: {:?}, molar_weight: {:?})",
-            self.0.names, self.0.molar_weight.as_slice()
-        ))
-    }
-}
 #[pymethods]
 impl PyEquationOfState {
     

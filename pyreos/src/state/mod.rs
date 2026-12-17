@@ -10,7 +10,7 @@ use pyo3::prelude::*;
 use numpy::{IntoPyArray, PyArray1, PyArrayMethods,  };
 use reos::{state::{S, State, density_solver::DensityInitialization}};
 
-use crate::eos::{PyEquationOfState, PyProperties};
+use crate::eos::PyEquationOfState;
 use crate::contribution::PyContribution;
 
 
@@ -215,22 +215,6 @@ impl PyState {
         self.0.x.clone().into_pyarray(py)
     }
 
-    pub fn get_properties(&self) -> PyResult<PyProperties> {
-
-        let props = self.0.eos.get_properties();
-        Ok(PyProperties(props.clone()))
-    }
-
-    // /// Gets the molar weight of the components.
-    // ///
-    // /// Returns
-    // /// -------
-    // /// np.ndarray[float]
-    // #[getter]
-    // pub fn molar_weight<'py>(&self,py:Python<'py>) -> Bound<'py, PyArray1<f64>> {
-
-    //     self.0.molar_weight().clone().into_pyarray(py)
-    // }
     /// Molar weight of the current state.
     ///
     /// Returns
@@ -238,10 +222,7 @@ impl PyState {
     /// float
     #[getter]
     pub fn molar_weight(&self) -> f64 {
-
-        std::iter::zip(self.0.molar_weight(),self.0.composition())
-        .map(|(mw_i, z_i)| mw_i * z_i)
-        .sum()
+        self.0.molar_weight()
     }
     /// Compressibility factor, defined as:
     /// 
