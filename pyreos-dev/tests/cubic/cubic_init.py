@@ -41,15 +41,8 @@ except TypeError as e:
 
 # %%
 
-kij1 = {
-    "a": 0.1,
-    "b": 0.01
-}
-
-kij2 = {
-    "a": 0.2,
-    "c": 1.0,
-}
+kij1 = [0.1, 0.01]
+kij2 = 0.2
 
 set1 = CubicBinaryRecord.new(id1 = "water", id2 = "co2", kij = kij1)
 set2 = CubicBinaryRecord.new(id1 = "water", id2 = "co2", kij = kij2)
@@ -78,7 +71,7 @@ pr1 = CubicPureRecord.new(name="water", molar_weight=18, a0=0.0, b=0.0, c1=0.0, 
 pr2 = CubicPureRecord.new(name="co2", molar_weight=44, a0=0.0, b=0.0, c1=0.0, tc=0.0)
 
 pure_records = [pr1, pr2]
-binary_record = [CubicBinaryRecord.new(id1="water", id2="co2", kij={"a":0.1, "b":0.01})]
+binary_record = [CubicBinaryRecord.new(id1="water", id2="co2", kij=[0.1, 0.01])]
 
 opt = {
     "cubic_model": "srk"

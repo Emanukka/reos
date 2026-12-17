@@ -263,12 +263,12 @@ mod tests{
         type Pure = PureModelTest;
         type Binary =  BinaryModelTest;
         type Config = ();
-        fn from_raw(pure:Vec<PureModelTest>, binary: crate::parameters::BinaryMap<BinaryModelTest>, properties: Option<Properties>, _: ()) -> Result<Self, Box<dyn Error>> {
+        fn from_raw(pure:Vec<PureModelTest>, binary: crate::parameters::BinaryMap<BinaryModelTest>, properties:Properties, _: ()) -> Result<Self, Box<dyn Error>> {
             // let pure = pure.iter().map(|x| x)
             Ok(Self {
                 pure,
                 bin: binary,
-                prop: properties.unwrap_or_default()
+                prop: properties
             })
         }
     }

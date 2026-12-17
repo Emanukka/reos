@@ -16,16 +16,12 @@ Parameters received as `kwargs`.
     attractive parameter
 - `b`: float, optional
     volumetric parameter
-- `w`: float, optional
-    acentric factor soave alpha function
-- `c1`: float, optional
-    soave alpha function parameter
-- `l,m,n`: float, optional
-    twu91 alpha function parameters
+- `alpha`: dict
+  This field define the alpha parameters to be used
+  to calculate α-function(T);
 
-```py
-from reos.cubic import CubicPureRecord
+  Available types: `soave`, `twu91`, `soave_cpa`;
 
-set1 = CubicPureRecord.new(name="water", molar_weight=18.01528, a0=0.0, b=0.0, c1=0.0, tc=0.0)
-set2 = CubicPureRecord.new(name="water", molar_weight=18.01528, tc=0.0, pc=0.0,w=0.0)
-```
+  Examples
+  alpha  = {"type":"soave", "w": 0}
+  alpha  = {"type":"twu91", "l":1.0, "m":2.0, "n": 3.0}

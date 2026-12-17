@@ -154,13 +154,13 @@ impl <R:Residual> EquationOfState<R> {
     }
     pub fn molar_weight(&self)->&Array1<f64>{
 
-        self.residual.molar_weight()
+        &self.residual.properties().molar_weight
 
     }
 
-    pub fn get_properties(&self)-> &Properties{
+    pub fn properties(&self)-> &Properties{
 
-        self.residual.get_properties()
+        &self.residual.properties()
         
     }
 }

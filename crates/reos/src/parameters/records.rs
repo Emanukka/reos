@@ -10,9 +10,7 @@ use ndarray::{Array1, array};
 
 #[derive(Serialize,Deserialize, Debug, Clone)]
 pub struct PureRecord<M>{
-    #[serde(default)]
-    pub molar_weight: f64, //
-    #[serde(default)]
+    pub molar_weight: f64,
     pub name: String,
     #[serde(flatten)]
     pub model_record: M,
@@ -104,10 +102,4 @@ pub struct Properties{
     //other things...
 }
 
-impl Default for Properties{
-
-    fn default() -> Self {
-        Properties { names: vec![], molar_weight: array![] }
-    }
-}
 

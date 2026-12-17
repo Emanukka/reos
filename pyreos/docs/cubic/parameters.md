@@ -1,16 +1,20 @@
-# CubicParameters Initializer
+# CubicParameters
 
-Initializer for **Cubic EoS parameters**.
+There are the following methods to initialize this object:
 
-- `pure_records`: **[CubicPureRecord]**,
-- `binary_records`: **[CubicBinaryRecord]**, optional
-- `opt`: kwargs,
-    - fields:
-        - `cubic_model`
-            - `srk`
-            - `pr76`
-            - `pr78`
-        - `alpha_model`
-            - `soave`: uses α(Tᵣ)= [1 + c₁(1 - √Tᵣ)]²
-            - `twu91`: uses α(Tᵣ)= Tᵣᴺ⁽ᴹ⁻¹⁾exp[ L(1 - Tᵣᴹᴺ)]
-            - (default `soave`)
+`from_records`, `from_json`, `from_multiple_jsons` functions
+
+All of them must have the `config` field, which has the following fields:
+
+- model: the cubic model to be used
+  Available:
+  - `srk`
+  - `pr76`
+  - `pr78`
+- alpha: the alpha function, α(Tᵣ), to be used
+  Available:
+  - `soave`: α(Tᵣ)= [1 + κ(1 - √Tᵣ)]²
+  - `twu91`: α(Tᵣ)= Tᵣᴺ⁽ᴹ⁻¹⁾exp[ L(1 - Tᵣᴹᴺ)]
+  The default value is `soave`
+
+The component's parameters must be consistent with the configuration chosen by the user

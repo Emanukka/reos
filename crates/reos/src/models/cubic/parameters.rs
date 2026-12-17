@@ -13,17 +13,18 @@ pub use super::pure::{CubicPureRecord, PureParameters};
 
 #[derive(Clone,Debug)]
 pub struct CubicParameters {
+
+    pub config    : CubicConfig,
+    pub model     : CubicModel,
+    pub tc        : Vec<f64>,
+    pub pc        : Vec<f64>,
+    pub alpha     : Alpha,
+    pub combr     : CombiningRule,
+    pub mix       : MixingRule,
+    pub kij       : Array2<Kij>,
     pub aij       : Array2<f64>,
     pub bij       : Array2<f64>,
     pub cij       : Array2<f64>,
-    pub tc        : Vec<f64>,
-    pub pc        : Vec<f64>,
-    pub kij       : Array2<Kij>,
-    pub model     : CubicModel,
-    pub combr     : CombiningRule,
-    pub mix       : MixingRule,
-    pub alpha     : Alpha,
-    pub config    : CubicConfig,
     pub properties: crate::parameters::Properties,
 
 }
@@ -38,7 +39,7 @@ impl crate::parameters::Parameters for CubicParameters {
     fn from_raw(
         pure:Vec<Self::Pure>, 
         binary: crate::parameters::BinaryMap<Self::Binary>, 
-        properties: Option<crate::parameters::Properties>, 
+        properties: crate::parameters::Properties, 
         config: Self::Config) -> Result<Self, Box<dyn std::error::Error>> {
 
         let n = pure.len();
@@ -47,7 +48,6 @@ impl crate::parameters::Parameters for CubicParameters {
         let combr: CombiningRule = config.combining_rule.clone().into();
         let mix = config.mixing_rule.clone().into();
         
-        let properties = properties.unwrap_or_default();
 
         let [mut a_, mut b_] = [Vec::with_capacity(n), Vec::with_capacity(n)];
 

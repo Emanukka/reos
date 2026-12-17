@@ -86,7 +86,7 @@ impl Parameters for CPAParameters {
     type Binary = CPABinaryRecord;
     type Config = CPAConfig;
 
-    fn from_raw(pure:Vec<Self::Pure>, binary: crate::parameters::BinaryMap<Self::Binary>, properties: Option<crate::parameters::Properties>, config: Self::Config) -> Result<Self, Box<dyn std::error::Error>> {
+    fn from_raw(pure:Vec<Self::Pure>, binary: crate::parameters::BinaryMap<Self::Binary>, properties:crate::parameters::Properties, config: Self::Config) -> Result<Self, Box<dyn std::error::Error>> {
         
         let n = pure.len();
 
@@ -109,8 +109,8 @@ impl Parameters for CPAParameters {
             a_pure.push(record.a);
         }
 
-        let cubic = CubicParameters::from_raw(c_pure, c_binary, properties, config.cubic_options)?;
-        let assoc = AssociativeParameters::from_raw(a_pure, a_binary, None, ())?;
+        let cubic = CubicParameters::from_raw(c_pure, c_binary, properties.clone(), config.cubic_options)?;
+        let assoc = AssociativeParameters::from_raw(a_pure, a_binary, properties, ())?;
         let rdf_model: RDF = config.rdf_model.into();
 
 

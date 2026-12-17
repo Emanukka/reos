@@ -34,8 +34,6 @@ pub trait Residual{
     fn helmholtz(&self,t:f64,d: f64,x:&Array1<f64>)->f64;
     
     
-    fn molar_weight(&self)->&Array1<f64>;
-
     fn df_dv(&self,t:f64,d: f64,x:&Array1<f64>)->f64;
     
     fn df_dt(&self,t:f64, d:f64, x:&Array1<f64>)->f64;
@@ -46,12 +44,11 @@ pub trait Residual{
     //     let r_pres = self.r_pressure(t, d, x);
     //     r_pres / d
     // }
-    fn get_properties(&self)->&Properties;
+    fn properties(&self)->&Properties;
 
 
     fn max_density(&self,x:&Array1<f64>)->f64;
 
-    fn components(&self)->usize;
 
     // fn all_derived_properties(&self,t:f64,d: f64,x:&Array1<f64>)->ResidualDerivedProperties{
 

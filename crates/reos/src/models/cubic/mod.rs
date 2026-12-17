@@ -216,11 +216,7 @@ impl DFx {
 
 impl Residual for Cubic  {
     
-    fn get_properties(&self)->&crate::parameters::Properties { &self.parameters.properties }
-
-    fn molar_weight(&self)->&Array1<f64> {&self.parameters.properties.molar_weight}
-
-    fn components(&self)->usize {self.parameters.tc.len()}
+    fn properties(&self)->&crate::parameters::Properties { &self.parameters.properties }
 
     fn max_density(&self, x:&Array1<f64>)->f64 {
 

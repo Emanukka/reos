@@ -166,24 +166,23 @@ impl<R:Residual> State<R> {
 
     }
 
-    pub fn molar_weight(&self) -> &Array1<f64> {
+    pub fn molar_weight(&self) -> f64{
 
-        self.eos.molar_weight()
+        let mw = self.eos.molar_weight();
+        let x = &self.x;
 
+        mw.dot(x)
+        
     }
-    pub fn get_properties(&self)-> &Properties{
+    pub fn properties(&self)-> &Properties{
 
-        self.eos.get_properties()
+        self.eos.properties()
         
     }
     pub fn mass_density(&self)->f64{
 
-        let vmw = self.eos.molar_weight();
-        let x = &self.x;
-
-        let mw = vmw.dot(x);
-
-        self.d * mw
+        let mw = self.molar_weight();
+        self.d * (mw / 1000.)
 
     }
     
@@ -194,10 +193,17 @@ impl<R:Residual> std::fmt::Display for State<R> {
         
         if self.x.len() == 1 {
 
-            write!(f,"State(t = {:.3} K, p = {:.6} Pa, ρ = {:.6} mol/m³)",self.t,self.p,self.d)
+            write!(f,"State(t = {:.2} K, p = {:.3}e5 Pa, ρ = {:.2} mol/m³)",
+            self.t,
+            self.p / 1e5,
+            self.d)
 
         } else {
-            write!(f,"State(t = {:.3} K, p = {:.6} Pa, ρ = {:.6} mol/m³), x = {:.6}",self.t,self.p,self.d, self.x)
+            write!(f,"State(t = {:.2} K, p = {:.3}e5 Pa, ρ = {:.2} mol/m³), x = {:.2}",
+            self.t,
+            self.p /1e5,
+            self.d, 
+            self.x)
 
         }
     }

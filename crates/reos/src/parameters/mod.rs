@@ -17,7 +17,7 @@ pub trait Parameters: Display {
     type Binary: DeserializeOwned + Clone ;
     type Config;
     
-    fn from_raw(pure:Vec<Self::Pure>, binary: BinaryMap<Self::Binary>, properties: Option<Properties>, config: Self::Config) ->  Result<Self, Box<dyn Error>>
+    fn from_raw(pure:Vec<Self::Pure>, binary: BinaryMap<Self::Binary>, properties: Properties, config: Self::Config) ->  Result<Self, Box<dyn Error>>
     where Self: Sized ;
 
 
@@ -30,7 +30,7 @@ pub trait Parameters: Display {
         let binary = self::binary_map(binary_records, component_map);
         let pure = self::only_model_record(pure_records);
 
-        Self::from_raw(pure, binary, Some(properties), config)
+        Self::from_raw(pure, binary, properties, config)
     }
 
     fn from_json<A: AsRef<str>>(names: &[A], ppath:&A, bpath:Option<&A>, config: Self::Config) -> Result<Self, Box<dyn Error>>

@@ -87,6 +87,7 @@ macro_rules! impl_py_parameters {
         paste::paste!{
             #[derive(Clone)]
             #[pyo3::pyclass(name = $pyname)]
+            #[doc = include_str!($docdir)]
             pub struct [<Py $name Parameters> ](pub [<$name Parameters> ]);
             
             #[pyo3::pymethods]
@@ -95,7 +96,6 @@ macro_rules! impl_py_parameters {
                 #[staticmethod]
                 #[pyo3(text_signature = "(pure_records, binary_records = [], **opt)")]
                 #[pyo3(signature = (pure_records, binary_records = vec![], **opt))]
-                #[doc = include_str!($docdir)]
                 fn from_records(py:pyo3::Python, pure_records: Vec<[<Py $name PureRecord>]>, binary_records: Vec<[<Py $name BinaryRecord>]>, opt:Option<&pyo3::Bound<'_, pyo3::types::PyDict>>) -> pyo3::PyResult<Self> {
 
                     let pure_records = pure_records.into_iter()

@@ -55,14 +55,8 @@ impl From<CPAParameters> for CPA {
 
 impl Residual for CPA {
     
-    fn get_properties(&self)->&crate::parameters::Properties {
+    fn properties(&self)->&crate::parameters::Properties {
         &self.cubic.parameters.properties
-    }
-    fn molar_weight(&self)->&Array1<f64> {
-        self.cubic.molar_weight()
-    }
-    fn components(&self)->usize {
-        self.cubic.components()
     }
     fn df_dv(&self,t:f64,rho:f64,x:&Array1<f64>)->f64 {
 

@@ -180,10 +180,11 @@ impl PyState {
     pub fn volume(&self) -> f64 {
         1./self.0.d
     }
-    /// Gets the mass density.
+    /// Mass density `[kg/m³]`, defined as:
     /// 
-    /// d = ρ * M, M = <MW, x>
-    /// 
+    /// `
+    /// ρᵐ = ρ * (M / 1000)
+    /// `
     /// Returns
     /// -------
     /// float
@@ -192,7 +193,7 @@ impl PyState {
         self.0.mass_density()
     }
 
-    /// Gets the density.
+    /// Molar density `[mol/m³]`.
     ///
     /// Returns
     /// -------
@@ -220,15 +221,27 @@ impl PyState {
         Ok(PyProperties(props.clone()))
     }
 
-    /// Gets the molar weight of the components.
+    // /// Gets the molar weight of the components.
+    // ///
+    // /// Returns
+    // /// -------
+    // /// np.ndarray[float]
+    // #[getter]
+    // pub fn molar_weight<'py>(&self,py:Python<'py>) -> Bound<'py, PyArray1<f64>> {
+
+    //     self.0.molar_weight().clone().into_pyarray(py)
+    // }
+    /// Molar weight of the current state.
     ///
     /// Returns
     /// -------
-    /// np.ndarray[float]
+    /// float
     #[getter]
-    pub fn molar_weight<'py>(&self,py:Python<'py>) -> Bound<'py, PyArray1<f64>> {
+    pub fn molar_weight(&self) -> f64 {
 
-        self.0.molar_weight().clone().into_pyarray(py)
+        std::iter::zip(self.0.molar_weight(),self.0.composition())
+        .map(|(mw_i, z_i)| mw_i * z_i)
+        .sum()
     }
     /// Compressibility factor, defined as:
     /// 

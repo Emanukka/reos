@@ -25,14 +25,7 @@ impl AssociativeCPA {
 
 impl Residual for AssociativeCPA {
     
-    fn get_properties(&self)->&crate::parameters::Properties {
-        panic!()
-    }
-    fn molar_weight(&self)->&Array1<f64> {
-        panic!()
-    }
-    fn components(&self)->usize {
-        // self.assoc.parameters.gamma.nrows()
+    fn properties(&self)->&crate::parameters::Properties {
         panic!()
     }
     fn max_density(&self,_x:&Array1<f64>)->f64 {

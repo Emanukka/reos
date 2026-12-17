@@ -24,7 +24,7 @@ impl Parameters for AssociativeParameters {
     type Binary = AssociationBinaryRecord;
     type Config = ();
 
-    fn from_raw(pure:Vec<Self::Pure>, binary: BinaryMap<Self::Binary>, _: Option<Properties>, _: ()) -> Result<Self, Box<dyn std::error::Error>> {
+    fn from_raw(pure:Vec<Self::Pure>, binary: BinaryMap<Self::Binary>, _: Properties, _: ()) -> Result<Self, Box<dyn std::error::Error>> {
         
         let n = pure.len();
 

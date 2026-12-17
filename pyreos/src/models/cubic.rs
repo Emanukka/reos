@@ -90,7 +90,7 @@ impl PyCubicParameters {
 
         match &self.0.alpha {
             Alpha::Soave(soave) => {
-                parameters.set_item("acentric_factor", soave.acentric_factor.to_pyarray(py))?;
+                parameters.set_item("w", soave.acentric_factor.to_pyarray(py))?;
                 parameters.set_item("kappa", soave.kappa.to_pyarray(py))?;
             }
             Alpha::Twu91(twu91) => {
