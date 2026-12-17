@@ -82,8 +82,8 @@ fn reos(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     // m.add_submodule(&scaling)?;
 
-    add_pymodule!(m.py(), m, "scaling",
-    [scaling::dehlouz::PyDehlouz])?;
+    // add_pymodule!(m.py(), m, "scaling",
+    // [scaling::dehlouz::PyDehlouz])?;
     // m.add_class::<PyPhaseEquilibrium>()?;co
     Ok(())
     
