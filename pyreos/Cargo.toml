@@ -18,11 +18,11 @@ default = []
 
 [dependencies]
 
-numpy = "0.24"
+numpy = "0.25"
 ndarray = { version = "0.16.1"}
 reos= {path="../crates/reos", features = ["default"]}
 serde = { version = "1.0.217", features = ["derive"] }
-pyo3 = { version = "0.24", features = ["multiple-pymethods"] }
-pythonize = "0.24"
+pyo3 = { version = "0.25", features = ["multiple-pymethods"] }
+pythonize = "0.25"
 serde_json = "1.0"
 paste = "1.0"
